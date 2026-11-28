@@ -298,7 +298,7 @@ function LegUit(pr){
 
 function Result(pr){
   var s=useState(stampNow),stamp=s[0];var s2=useState(''),msg=s2[0],setMsg=s2[1];
-  var min=Math.max(1,Math.round((Date.now()-pr.start)/60000));
+  var min=Math.max(1,Math.round((pr.ms!=null?pr.ms:Date.now()-pr.start)/60000));
   var text='Biologie · Thema '+T.nr+' · '+T.title+'\n'+pr.rit+'\nScore: '+pr.score+'\n'+pr.lines.join('\n')+'\nPoging '+pr.attempt+' · '+stamp+' · '+min+' min';
   useEffect(function(){store.set(pr.skey,{score:pr.score,stamp:stamp})},[]);
   function share(){
@@ -318,29 +318,37 @@ function Result(pr){
 
 function useAttempt(k){var s=useState(function(){var n=store.get(k,0)+1;store.set(k,n);return n});return s[0]}
 
+var PK='bio-t1-rit1-prog',DK='bio-t1-rit1-done';
+function newProg(){return{st:0,i:0,mx:store.get(DK,false)?4:0,res:{},ms:0,attempt:null,
+  so:shuffle(SORT.map(function(x,k){return k})),lo:shuffle(LEGUIT.map(function(x,k){return k})).slice(0,4)}}
+var STAGE_L=['Lezen','Ketting','Dier/plant','Grafieken','Leg uit'];
 function Rit1(pr){
+  var s0=useState(function(){var p=pr.prog||newProg();if(p.attempt==null){var n=store.get('bio-t1-rit1',0)+1;store.set('bio-t1-rit1',n);p=Object.assign({},p,{attempt:n})}return p}),P=s0[0],setP=s0[1];
+  var tick=React.useRef(Date.now());
   var S=useMemo(function(){return[
-    {l:'Lezen',items:CARDS,r:function(it,d){return h(ReadCard,{c:it,onDone:function(ok){d(ok?1:0,1)}})}},
-    {l:'Ketting',items:KETTING,r:function(it,d){return h(Order,{q:it.q,items:it.items,labels:ROLES,ex:it.ex,onDone:function(ok){d(ok?1:0,1)}})}},
-    {l:'Dier/plant',items:shuffle(SORT),r:function(it,d){return h(Sort1,{it:it,onDone:function(ok){d(ok?1:0,1)}})}},
-    {l:'Grafieken',items:GRAPHS,r:function(it,d){return h(MC,{q:it.q,opts:it.opts,a:it.a,ex:it.ex,fixed:true,extra:h(Graph,{g:it.g}),onDone:function(ok){d(ok?1:0,1)}})}},
-    {l:'Leg uit',items:shuffle(LEGUIT).slice(0,4),r:function(it,d){return h(LegUit,{it:it,onDone:d})}}]},[]);
-  var s1=useState(0),st=s1[0],setSt=s1[1];var s2=useState(0),i=s2[0],setI=s2[1];var s3=useState(0),mx=s3[0],setMx=s3[1];var s4=useState({}),res=s4[0],setRes=s4[1];
-  var s5=useState(Date.now),start=s5[0];var attempt=useAttempt('bio-t1-rit1');
-  function done(a,b){var k=st+'-'+i;setRes(function(r){var o=Object.assign({},r);o[k]=[a,b];return o});
-    if(i+1<S[st].items.length)setI(i+1);else{setSt(st+1);setI(0);setMx(Math.max(mx,st+1))}toTop()}
-  if(st>=S.length){
-    var sum=S.map(function(x,si){var a=0,b=0;x.items.forEach(function(_,ii){var r=res[si+'-'+ii];if(r){a+=r[0];b+=r[1]}});return [a,b]});
-    var lines=['Leeskaarten (checks): '+sum[0][0]+'/'+sum[0][1],'Ketting foutloos: '+sum[1][0]+'/'+sum[1][1],'Dier of plant: '+sum[2][0]+'/'+sum[2][1],'Grafieken: '+sum[3][0]+'/'+sum[3][1],'Leg uit (kernideeën): '+sum[4][0]+'/'+sum[4][1]];
+    {items:CARDS,r:function(it,d){return h(ReadCard,{c:it,onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:KETTING,r:function(it,d){return h(Order,{q:it.q,items:it.items,labels:ROLES,ex:it.ex,onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:P.so.map(function(k){return SORT[k]}),r:function(it,d){return h(Sort1,{it:it,onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:GRAPHS,r:function(it,d){return h(MC,{q:it.q,opts:it.opts,a:it.a,ex:it.ex,fixed:true,extra:h(Graph,{g:it.g}),onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:P.lo.map(function(k){return LEGUIT[k]}),r:function(it,d){return h(LegUit,{it:it,onDone:d})}}]},[]);
+  var fin=P.st>=S.length;
+  useEffect(function(){if(fin){store.set(DK,true);try{localStorage.removeItem(PK)}catch(e){}}else store.set(PK,P)},[P]);
+  function upd(o){var now=Date.now();var add=now-tick.current;tick.current=now;setP(function(p){return Object.assign({},p,o,{ms:p.ms+add})})}
+  function done(a,b){var r=Object.assign({},P.res);r[P.st+'-'+P.i]=[a,b];
+    if(P.i+1<S[P.st].items.length)upd({res:r,i:P.i+1});else upd({res:r,st:P.st+1,i:0,mx:Math.max(P.mx,P.st+1)});toTop()}
+  if(fin){
+    var sum=S.map(function(x,si){var a=0,b=0;x.items.forEach(function(_,ii){var r=P.res[si+'-'+ii];if(r){a+=r[0];b+=r[1]}});return [a,b]});
+    var lines=STAGE_L.map(function(l,k){return (k===0?'Leeskaarten (checks)':k===1?'Ketting foutloos':k===2?'Dier of plant':k===3?'Grafieken':'Leg uit (kernideeën)')+': '+(sum[k][1]?sum[k][0]+'/'+sum[k][1]:'overgeslagen')});
     var A=sum.reduce(function(s,x){return s+x[0]},0),B=sum.reduce(function(s,x){return s+x[1]},0);
-    return h(Result,{rit:'Rit 1 · Leren',score:Math.round(A/B*100)+'%',lines:lines,start:start,attempt:attempt,skey:'bio-t1-rit1-last',onExit:pr.onExit});
+    return h(Result,{rit:'Rit 1 · Leren',score:(B?Math.round(A/B*100):0)+'%',lines:lines,ms:P.ms,attempt:P.attempt,skey:'bio-t1-rit1-last',onExit:pr.onExit});
   }
-  var stage=S[st];var it=stage.items[i];
+  var stage=S[P.st];var it=stage.items[P.i];
   return h('div',null,
-    h('div',{className:'tabs'},S.map(function(x,si){return h('button',{key:si,disabled:si>mx,className:'tab'+(si===st?' on':si<=mx?' done':''),onClick:function(){setSt(si);setI(0);toTop()}},x.l)})),
-    h('div',{className:'bar'},h('i',{style:{width:(i/stage.items.length*100)+'%'}})),
-    h('p',{className:'muted'},stage.l+' · '+(i+1)+'/'+stage.items.length),
-    h('div',{key:st+'-'+i},stage.r(it,done)));
+    h('div',{className:'tabs'},STAGE_L.map(function(l,si){return h('button',{key:si,disabled:si>P.mx,className:'tab'+(si===P.st?' on':si<=P.mx?' done':''),onClick:function(){upd({st:si,i:0});toTop()}},l)})),
+    h('div',{className:'bar'},h('i',{style:{width:(P.i/stage.items.length*100)+'%'}})),
+    h('p',{className:'muted'},STAGE_L[P.st]+' · '+(P.i+1)+'/'+stage.items.length),
+    P.mx>=4&&P.st<4&&h('button',{className:'btn ghost',style:{padding:'10px',fontSize:'14px',margin:'0 0 8px'},onClick:function(){upd({st:S.length,i:0})}},'Rit 1 nu afsluiten → resultaatkaart'),
+    h('div',{key:P.st+'-'+P.i},stage.r(it,done)));
 }
 
 function Toets(pr){
@@ -367,23 +375,27 @@ function Toets(pr){
 }
 
 function Home(pr){
-  var r1=store.get('bio-t1-rit1-last',null),r2=store.get('bio-t1-rit2-last',null);
+  var r1=store.get('bio-t1-rit1-last',null),r2=store.get('bio-t1-rit2-last',null),prog=store.get(PK,null),free=store.get(DK,false);
+  var hasProg=prog&&prog.st<5&&(prog.st>0||prog.i>0);
   return h('div',null,h('a',{className:'back',href:'index.html'},'← Alle thema\'s'),
     h('div',{className:'muted',style:{marginTop:'14px',fontWeight:700,color:'#2cb67d'}},'BIOLOGIE · THEMA 1'),
     h('h1',null,'Van prikkel tot reactie'),
     h('p',{className:'muted'},'Cursus p. 12–27: van cel tot organisme, homeostase, receptoren, conductoren, effectoren, drempelwaarde, planten.'),
-    h('button',{className:'btn big',onClick:function(){pr.go('r1')}},'Rit 1 · Leren',h('small',null,'±25 min · 10 korte leeskaarten, ketting, dier of plant, grafieken, leg uit')),
-    h('button',{className:'btn big ghost',onClick:function(){pr.go('r2')}},'Rit 2 · Toets',h('small',null,'±15 min · 20 vragen, waarvan 2 leg-uit-vragen')),
-    h('div',{className:'card muted'},'Tip: doe Rit 1 en Rit 2 op een ander moment. Op het einde krijg je een resultaatkaart om door te sturen.'),
+    hasProg?h('button',{className:'btn big',onClick:function(){pr.go('r1',prog)}},'Rit 1 · Verdergaan',h('small',null,'Je was bij: '+STAGE_L[prog.st]+' · '+(prog.i+1))):
+      h('button',{className:'btn big',onClick:function(){pr.go('r1',null)}},'Rit 1 · Leren',h('small',null,'±25 min · 10 korte leeskaarten, ketting, dier of plant, grafieken, leg uit')),
+    hasProg&&h('button',{className:'btn ghost',style:{padding:'11px',fontSize:'15px'},onClick:function(){try{localStorage.removeItem(PK)}catch(e){}pr.go('r1',null)}},'Rit 1 opnieuw beginnen'),
+    free&&h('p',{className:'muted'},'Rit 1 al eens volledig gedaan: alle stappen zijn vrij, kies zelf wat je herhaalt.'),
+    h('button',{className:'btn big ghost',onClick:function(){pr.go('r2',null)}},'Rit 2 · Toets',h('small',null,'±15 min · 20 vragen, waarvan 2 leg-uit-vragen')),
+    h('div',{className:'card muted'},'Tip: doe Rit 1 en Rit 2 op een ander moment. Stop je onderweg, dan ga je de volgende keer verder waar je was. Op het einde krijg je een resultaatkaart om door te sturen.'),
     (r1||r2)&&h('div',{className:'card muted'},r1&&h('div',null,'Laatste Rit 1: '+r1.score+' · '+r1.stamp),r2&&h('div',null,'Laatste toets: '+r2.score+' · '+r2.stamp)));
 }
 
 function App(){
-  var s=useState('home'),scr=s[0],setScr=s[1];
-  function go(x){setScr(x);toTop()}
-  function exit(){go('home')}
-  var content=scr==='r1'?h(Rit1,{onExit:function(){go('home')}}):scr==='r2'?h(Toets,{onExit:function(){go('home')}}):h(Home,{go:go});
-  return h('div',{className:'wrap'},scr!=='home'&&h('button',{className:'back',style:{background:'none',border:0,padding:0,fontFamily:'inherit',cursor:'pointer',color:'#a7a9be',fontSize:'14px'},onClick:exit},'← Stoppen'),content);
+  var s=useState({scr:'home',prog:null}),S=s[0],setS=s[1];
+  function go(x,prog){setS({scr:x,prog:prog||null});toTop()}
+  function home(){go('home')}
+  var content=S.scr==='r1'?h(Rit1,{prog:S.prog,onExit:home}):S.scr==='r2'?h(Toets,{onExit:home}):h(Home,{go:go});
+  return h('div',{className:'wrap'},S.scr!=='home'&&h('button',{className:'back',style:{background:'none',border:0,padding:0,fontFamily:'inherit',cursor:'pointer',color:'#a7a9be',fontSize:'14px'},onClick:home},S.scr==='r1'?'← Pauze (je voortgang is bewaard)':'← Stoppen'),content);
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>
