@@ -236,7 +236,7 @@ function Order(pr){
   var done=n===pr.items.length;
   function tap(i){if(i===n){setN(n+1)}else{setErr(err+1);setFl(i);setTimeout(function(){setFl(null)},400)}}
   return h('div',null,h('div',{className:'q'},rich(pr.q)),
-    pr.items.map(function(t,i){return h('div',{key:i,className:'slot'+(i<n?' fill':'')},pr.labels&&h('span',{className:'lab'},pr.labels[i]),i<n?t:'…')}),
+    pr.items.map(function(t,i){return i>n?null:h('div',{key:i,className:'slot'+(i<n?' fill':'')},pr.labels&&h('span',{className:'lab'},pr.labels[i]),i<n?t:'… stap '+(i+1)+' van '+pr.items.length)}),
     !done&&h('p',{className:'muted'},pr.labels?'Tik aan wat bij de volgende schakel hoort.':'Tik aan wat als volgende komt.'),
     !done&&pool.filter(function(i){return i>=n}).map(function(i){return h('button',{key:i,className:'opt'+(fl===i?' bad shake':''),onClick:function(){tap(i)}},pr.items[i])}),
     done&&h('div',{className:'ex'},h('b',null,err===0?'Foutloos. ':err+(err>1?' fouten. ':' fout. ')),rich(pr.ex||'')),
