@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thema 4 · Zwaartekrachtprikkels en evenwicht</title>
+<style>
+:root{--c:#3da9fc}
+body{margin:0;background:#0f0e17;color:#fffffe;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 70px}
+h1{font-size:25px;margin:6px 0 4px}h2{font-size:21px;margin:8px 0 14px;color:var(--c)}
+.muted{color:#a7a9be;font-size:14px;line-height:1.45}
+a.back{color:#a7a9be;text-decoration:none;font-size:14px}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:800;color:#0f0e17;background:var(--c);margin:12px 0;cursor:pointer;font-family:inherit}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:#24233a;color:#fffffe}
+.big{text-align:left;padding:18px}.big small{display:block;font-weight:500;font-size:14px;margin-top:4px;opacity:.85}
+.card{background:#1b1a2a;border-radius:16px;padding:16px;margin:12px 0}
+.p{line-height:1.6;font-size:17px;margin:0 0 14px;transition:opacity .3s,filter .3s}
+.p.read{opacity:.55}.p.dim{opacity:.15;filter:blur(3px)}
+b.k{color:var(--c)}
+.q{font-size:18px;font-weight:700;line-height:1.45;margin:4px 0 12px}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border:2px solid #2e2d45;border-radius:12px;background:#24233a;color:#fffffe;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+.opt.ok{background:#2cb67d;border-color:#2cb67d;color:#0f0e17}
+.opt.bad{background:#e53170;border-color:#e53170}
+.opt.off{opacity:.4}
+.ex{background:#24233a;border-left:4px solid var(--c);padding:12px;border-radius:10px;margin-top:12px;line-height:1.5;font-size:15px}
+.tabs{display:flex;gap:5px;margin:10px 0 6px}
+.tab{flex:1;padding:8px 2px;border-radius:9px;background:#1b1a2a;font-size:11.5px;font-weight:700;border:0;color:#5f5e75;font-family:inherit}
+.tab.on{background:var(--c);color:#0f0e17}.tab.done{color:#fffffe;background:#24233a}
+.bar{height:6px;background:#24233a;border-radius:3px;margin:6px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);transition:width .3s}
+.slot{padding:11px 12px;margin:6px 0;border-radius:10px;border:2px dashed #2e2d45;color:#5f5e75;font-size:15px}
+.slot.fill{border:2px solid var(--c);color:#fffffe;background:#18283a}
+.lab{display:inline-block;min-width:96px;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--c);letter-spacing:.04em}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.row{display:flex;gap:8px}.row .btn{margin:6px 0}
+textarea{width:100%;box-sizing:border-box;min-height:120px;border-radius:12px;padding:12px;font-size:16px;background:#0f0e17;color:#fffffe;border:2px solid #2e2d45;font-family:inherit}
+.kw{padding:6px 0;font-size:15px}
+.res{background:linear-gradient(160deg,#18283a,#1b1a2a);border:2px solid var(--c);border-radius:20px;padding:20px;text-align:center}
+.res .score{font-size:46px;font-weight:900;color:var(--c);margin:6px 0}
+.res .line{font-size:15px;margin:4px 0}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+var h=React.createElement,useState=React.useState,useEffect=React.useEffect,useMemo=React.useMemo;
+var T={nr:4,title:'Zwaartekrachtprikkels en evenwicht'};
+var ROLES=['prikkel','receptor','conductor','effector','reactie'];
+var HL='#3da9fc';
+
+/* ---------- LEESKAARTEN (alleen inhoud uit de cursus, p. 68-75) ---------- */
+var CARDS=[
+{t:'1. Van zwaartekrachtprikkel tot reactie',p:[
+'In het oor liggen niet alleen fonoreceptoren, maar ook **evenwichtsreceptoren**.',
+'Als de evenwichtsreceptoren geprikkeld worden, zetten ze de **zwaartekrachtprikkels** om in signalen of **impulsen**. De impulsen worden via de **conductoren**, de **zenuwen**, naar de **hersenen** gestuurd.',
+'De hersenen verwerken de informatie en sturen impulsen via het zenuwstelsel en het hormonaal stelsel verder naar de **effectoren**: de **spieren** en de **klieren**. Effectoren reageren soms razendsnel, vaak zonder dat je het merkt.',
+'Een **koorddanser** probeert zijn evenwicht te bewaren wanneer de positie van zijn lichaam verandert, door met zijn **armen** te bewegen. De **bijnieren** produceren ondertussen **adrenaline**, omdat er angst en stress is voor een mogelijke val.'],
+c:{q:'Een koorddanser beweegt zijn armen om niet te vallen. Wat is de effector?',opts:['de spieren','de evenwichtsreceptoren','de hersenen'],a:0,ex:'Evenwichtsreceptoren = receptor, zenuwen en hersenen = conductor, spieren = effector.'}},
+{t:'2. Ligging van het evenwichtsorgaan',p:[
+'Het **evenwichtsorgaan** ligt in het **inwendige oor**. Naast het slakkenhuis vallen daar de **drie halfcirkelvormige kanalen** op.',
+'Elk kanaal is onderaan **verdikt**. In die verdikkingen, de **ampulla**, liggen de **ampullaorganen**.',
+'Tussen de halfcirkelvormige kanalen en het slakkenhuis liggen het **ronde** en het **ovale blaasje**, gevuld met **vocht**. Niet te verwarren met het ronde en het ovale **venster** van het slakkenhuis!',
+'In het ronde en het ovale blaasje liggen de **statolietorganen**. Zowel de ampullaorganen als de statolietorganen bevatten **evenwichtsreceptoren**. Hun bouw en werking verschillen, daardoor geven ze andere informatie door.'],
+c:{q:'Waar liggen de statolietorganen?',opts:['in het ronde en het ovale blaasje','in de ampulla van de halfcirkelvormige kanalen','in het ronde en het ovale venster'],a:0,ex:'Statolietorganen: in de blaasjes. Ampullaorganen: in de ampulla. Vensters horen bij het slakkenhuis (horen).'}},
+{t:'3. Bouw van de statolietorganen',p:[
+'De statolietorganen geven informatie over de **positie** of de **stand van het hoofd**, en over de **horizontale of verticale verplaatsing** ervan: bv. in een auto die versnelt of vertraagt, of in een lift die beweegt.',
+'Ze bestaan uit **haarcellen** op de binnenwand van het ronde en het ovale blaasje.',
+'De haartjes van de haarcellen liggen in een **gelatineuze massa**. Daarop kleven **kalksteentjes**: de **statolieten** of **evenwichtssteentjes**.',
+'De statolieten worden door de **zwaartekracht** aangetrokken. Daardoor **buigen de haartjes** van de haarcellen om en geven ze **impulsen** door aan de zenuwvezels.'],
+c:{q:'Wat zijn statolieten?',opts:['kalksteentjes op de gelatineuze massa','haarcellen in de ampulla','de zenuwvezels van het evenwichtsorgaan'],a:0,ex:'Statolieten = evenwichtssteentjes: kalksteentjes die door de zwaartekracht worden aangetrokken.'}},
+{t:'4. Bouw van de ampullaorganen',p:[
+'Ook de ampullaorganen zorgen voor je evenwicht. Zij geven informatie over de **draaibeweging** van je hoofd.',
+'Ze liggen aan de **basis van de drie halfcirkelvormige kanalen**. De drie kanalen zijn zo georiënteerd dat ze draaiende bewegingen in de **drie dimensies** kunnen waarnemen: in alle richtingen dus.',
+'Ze worden geprikkeld als je je hoofd naar **links of rechts draait**, van **beneden naar boven** beweegt of **opzij kantelt**.',
+'Ook de ampullaorganen bestaan uit **haarcellen** waarvan de haartjes in een **gelatineuze massa** liggen. Als de haartjes ombuigen, geven ze impulsen door aan de zenuwvezels. Er liggen **geen statolieten** op.'],
+c:{q:'Waarover geven de ampullaorganen informatie?',opts:['de draaibeweging van het hoofd','de stand van het hoofd in rust','hoge en lage tonen'],a:0,ex:'Ampullaorganen = draaien. Statolietorganen = stand van het hoofd en rechtlijnige (horizontale of verticale) verplaatsing.'}},
+{t:'5. Werking van de statolietorganen',p:[
+'Sta je rechtop zonder te bewegen, dan staan de haartjes van de haarcellen in het **ronde blaasje horizontaal**. Door de zwaartekracht vervormt de gelatineuze massa, waardoor de haartjes **ombuigen**. In het **ovale blaasje** staan de haarcellen **verticaal**.',
+'Door de zwaartekracht op de statolieten duwt de gelatineuze massa tegen de haartjes: dat geeft een **prikkel** in de haarcellen. Die zetten de prikkel om in impulsen, via de zenuwvezels in de **evenwichtszenuw** naar de hersenen. Zo ben je je bewust van de **positie van je hoofd**.',
+'Verandert de stand van je hoofd, dan werkt de zwaartekracht anders op de statolieten. De massa vervormt, de haren buigen opnieuw om. Dankzij de **twee blaasjes** en de verschillende richting van de haartjes kan de positie van het hoofd nauwkeurig bepaald worden.'],
+c:{q:'Welke zenuw brengt de impulsen van het evenwichtsorgaan naar de hersenen?',opts:['de evenwichtszenuw','de gehoorzenuw','de oogzenuw'],a:0,ex:'Evenwichtsorgaan → evenwichtszenuw. Slakkenhuis → gehoorzenuw.'}},
+{t:'6. Horizontaal en verticaal: traagheid',p:[
+'Bij een **horizontale** verplaatsing (bv. skateboarden) registreren de statolietorganen in het **ovale blaasje** elke **versnelling of vertraging**.',
+'Versnel je, dan komt je hoofd door de **traagheid** (inertie) later in beweging dan het skateboard: je hoofd beweegt **naar achteren**. De statolieten bewegen nog **trager** dan de gelatineuze massa, waardoor de massa vervormt en de haartjes ombuigen.',
+'Bij een **vertraging**, zoals in een auto die remt, gebeurt het omgekeerde: je hoofd blijft door de traagheid langer in beweging dan de auto en beweegt **naar voren**.',
+'Bij een **verticale** verplaatsing (bv. een ollie op je skateboard, of een lift) registreren de statolietorganen in het **ronde blaasje** elke **daling of stijging**. Ook hier blijven de statolieten door de traagheid achter en buigen de haartjes om.'],
+c:{q:'Een lift vertrekt naar boven. Welk deel registreert dat vooral?',opts:['de statolietorganen in het ronde blaasje','de statolietorganen in het ovale blaasje','de ampullaorganen'],a:0,ex:'Verticaal (stijgen/dalen) = ronde blaasje. Horizontaal (versnellen/vertragen) = ovale blaasje. Draaien = ampullaorganen.'}},
+{t:'7. Werking van de ampullaorganen',p:[
+'De gelatineuze massa van een ampullaorgaan **sluit het halfcirkelvormige kanaal af**. In de kanalen zit **vloeistof**. Hou je je hoofd stil, dan worden de receptoren **niet geprikkeld**.',
+'Draai je je hoofd, dan draaien ook de halfcirkelvormige kanalen en de ampullaorganen mee. Door de **traagheid** beweegt de **vloeistof** in de kanalen iets **later**.',
+'Door die beweging van de vloeistof bewegen ook de **gelatineuze massa** en de **haartjes** van de haarcellen. Dat geeft een prikkel, die wordt omgezet in **impulsen** naar de hersenen. De hersenen vertalen ze in informatie over het **draaien** van je hoofd.',
+'Omdat de kanalen in **drie dimensies** liggen, wordt elke draaibeweging door één of alle drie de ampullaorganen opgepikt: **ja knikken**, je hoofd **zijwaarts kantelen**, **ronddraaien**.'],
+c:{q:'Waarom beweegt de vloeistof in de kanalen later dan je hoofd?',opts:['door de traagheid','door de zwaartekracht op de statolieten','omdat de kanalen dicht zitten'],a:0,ex:'De vloeistof blijft door de traagheid even achter. Zo buigen de massa en de haartjes om.'}},
+{t:'8. Interpretatie door de hersenen',p:[
+'De hersenen krijgen impulsen van de **statolietorganen** over de **stand** van het hoofd, en van de **ampullaorganen** als het hoofd **beweegt**.',
+'Het **evenwichtscentrum** in de hersenen verzamelt ook informatie van de **fotoreceptoren** in de ogen en van de **mechanoreceptoren** in de spieren.',
+'De ogen geven een idee van de **situering** van je lichaam in de omgeving. De receptoren in de spieren en de evenwichtsorganen vertellen hoe het lichaam beweegt en in welke houding het hoofd zich bevindt.',
+'Al die impulsen worden in het evenwichtscentrum **gecombineerd**. Zo krijgen de hersenen een **totaalbeeld** van het lichaam en kunnen ze gepast reageren. Voorbeelden uit de cursus: een astronaut in een opstijgende raket voelt een grote druk op zijn statolietorganen en kan misselijk worden; een ballerina voorkomt misselijkheid door zich tijdens het ronddraaien te concentreren op een punt.'],
+c:{q:'Welke receptoren combineert het evenwichtscentrum?',opts:['fotoreceptoren, mechanoreceptoren en evenwichtsreceptoren','alleen evenwichtsreceptoren','fonoreceptoren en chemoreceptoren'],a:0,ex:'Ogen (foto), spieren (mechano) en evenwichtsorganen (evenwicht) samen geven een totaalbeeld.'}}
+];
+
+/* ---------- SCHEMA'S ---------- */
+var ORG=[
+[1,'halfcirkelvormige kanalen',110,30,80,12],[2,'ampullaorgaan',121,121,30,140],[3,'evenwichtszenuw',282,114,298,152],
+[4,'statolietorgaan',150,142,116,194],[5,'ronde blaasje',184,168,206,194],[6,'ovale blaasje',140,130,60,194]];
+var STAT=[[1,'statolieten',150,30,150,9],[2,'gelatineuze massa',240,52,304,40],[3,'haarcellen',110,82,18,62],[4,'zenuwvezels',185,114,294,118]];
+var AMP=[[1,'gelatineuze massa',160,40,244,22],[2,'haarcellen',148,101,60,78],[3,'zenuwvezels',162,134,252,138]];
+
+function markers(list,hl){var out=[];list.forEach(function(m){var on=m[0]===hl;
+  out.push(h('line',{key:'l'+m[0],x1:m[4],y1:m[5],x2:m[2],y2:m[3],stroke:on?HL:'#fffffe',strokeOpacity:on?1:.35,strokeWidth:on?1.4:.8}),
+    h('circle',{key:'c'+m[0],cx:m[4],cy:m[5],r:on?10:8,fill:on?HL:'#a7a9be'}),
+    h('text',{key:'t'+m[0],x:m[4],y:m[5]+3.2,fontSize:on?10:8.5,fontWeight:800,fill:'#0f0e17',textAnchor:'middle'},m[0]))});return out}
+function svgCard(vb,kids,cap){return h('div',{className:'card',style:{padding:'6px'}},h('svg',{viewBox:vb,style:{width:'100%',display:'block'}},kids),cap&&h('div',{className:'muted',style:{fontSize:'12px',textAlign:'center'}},cap))}
+function Org(pr){
+  var tube={stroke:'#c9a27a',strokeWidth:7,fill:'none',strokeLinecap:'round'};
+  var k=[
+    h('path',Object.assign({key:'k1',d:'M120 120 C88 108 70 40 110 30 C150 20 162 88 152 108'},tube)),
+    h('path',Object.assign({key:'k2',d:'M152 108 C150 50 190 15 215 40 C240 66 216 104 192 116'},tube)),
+    h('path',Object.assign({key:'k3',d:'M118 130 C70 136 42 122 50 106 C58 92 100 100 124 112'},tube)),
+    h('ellipse',{key:'b',cx:165,cy:146,rx:50,ry:34,fill:'#a87b58'}),
+    h('ellipse',{key:'a1',cx:121,cy:121,rx:9,ry:7,fill:'#c9a27a'}),h('circle',{key:'a1i',cx:121,cy:121,r:3.5,fill:'#8d99ae'}),
+    h('ellipse',{key:'a2',cx:192,cy:116,rx:9,ry:7,fill:'#c9a27a'}),h('circle',{key:'a2i',cx:192,cy:116,r:3.5,fill:'#8d99ae'}),
+    h('ellipse',{key:'a3',cx:118,cy:131,rx:8,ry:6,fill:'#c9a27a'}),h('circle',{key:'a3i',cx:118,cy:131,r:3,fill:'#8d99ae'}),
+    h('ellipse',{key:'ov',cx:150,cy:136,rx:24,ry:15,fill:'#d9b48f'}),h('rect',{key:'ovs',x:137,y:140,width:26,height:5,rx:2,fill:'#8d99ae'}),
+    h('ellipse',{key:'ro',cx:182,cy:165,rx:14,ry:11,fill:'#d9b48f'}),h('rect',{key:'ros',x:187,y:158,width:4,height:15,rx:2,fill:'#8d99ae'}),
+    h('path',{key:'z1',d:'M208 132 C240 122 280 114 320 110',stroke:'#ffb347',strokeWidth:6,fill:'none'}),
+    h('path',{key:'z2',d:'M196 158 C240 140 280 126 320 120',stroke:'#ffb347',strokeWidth:4,fill:'none'}),
+    h('path',{key:'z3',d:'M196 118 C240 112 280 104 320 100',stroke:'#ffb347',strokeWidth:3,fill:'none'})].concat(markers(ORG,pr.hl));
+  return svgCard('0 0 324 204',k,'Het evenwichtsorgaan (vereenvoudigd schema)');
+}
+function Stat(pr){
+  var k=[h('rect',{key:'ep',x:20,y:84,width:280,height:20,fill:'#e8a0a8'})];
+  for(var x=60;x<=250;x+=24){k.push(h('rect',{key:'hc'+x,x:x,y:70,width:12,height:24,rx:4,fill:'#d4708a'}));
+    for(var j=0;j<3;j++)k.push(h('line',{key:'hr'+x+j,x1:x+3+j*3,y1:70,x2:x+3+j*3,y2:48,stroke:'#fffffe',strokeWidth:.8}));
+    k.push(h('path',{key:'zv'+x,d:'M'+(x+6)+' 94 C'+(x+6)+' 110 160 112 160 128',stroke:'#ffb347',strokeWidth:1.6,fill:'none'}))}
+  k.push(h('rect',{key:'gm',x:40,y:36,width:240,height:36,rx:8,fill:'#7aa2d6',fillOpacity:.55}));
+  for(var s=48;s<275;s+=9)k.push(h('rect',{key:'st'+s,x:s,y:27+((s*7)%5),width:7,height:6,rx:1.5,fill:'#e9ecef',transform:'rotate('+((s*13)%40-20)+' '+(s+3)+' '+(30)+')'}));
+  return svgCard('0 0 324 132',k.concat(markers(STAT,pr.hl)),'Bouw van een statolietorgaan');
+}
+function Amp(pr){
+  var k=[h('path',{key:'ep',d:'M20 122 Q160 86 300 122 L300 142 L20 142 Z',fill:'#e8a0a8'})];
+  for(var x=138;x<=182;x+=11){k.push(h('rect',{key:'hc'+x,x:x-4,y:98,width:9,height:16,rx:3,fill:'#d4708a'}));
+    k.push(h('line',{key:'hr'+x,x1:x,y1:98,x2:x+(x-160)*0.3,y2:52,stroke:'#fffffe',strokeWidth:.9}));
+    k.push(h('path',{key:'zv'+x,d:'M'+x+' 114 C'+x+' 128 162 130 162 148',stroke:'#ffb347',strokeWidth:1.6,fill:'none'}))}
+  k.push(h('path',{key:'gm',d:'M126 102 C110 62 130 14 160 12 C190 14 210 62 194 102 Z',fill:'#7aa2d6',fillOpacity:.6}));
+  return svgCard('0 0 324 152',k.concat(markers(AMP,pr.hl)),'Bouw van een ampullaorgaan');
+}
+var LISTS={org:ORG,st:STAT,am:AMP};
+var BENOEM=ORG.map(function(m){return{d:'org',n:m[0],name:m[1]}}).concat(STAT.map(function(m){return{d:'st',n:m[0],name:m[1]}}),AMP.map(function(m){return{d:'am',n:m[0],name:m[1]}}));
+var DNAME={org:'het evenwichtsorgaan',st:'het statolietorgaan',am:'het ampullaorgaan'};
+function Benoem(pr){
+  var it=pr.it,list=LISTS[it.d];
+  var opts=useMemo(function(){return [it.name].concat(shuffle(list.filter(function(m){return m[1]!==it.name}).map(function(m){return m[1]})).slice(0,3))},[]);
+  var pic=it.d==='org'?h(Org,{hl:it.n}):it.d==='st'?h(Stat,{hl:it.n}):h(Amp,{hl:it.n});
+  return h(MC,{q:'Wat is nummer '+it.n+'?',opts:opts,a:0,ex:'Nummer '+it.n+' op '+DNAME[it.d]+' = '+it.name+'.',extra:pic,onDone:pr.onDone});
+}
+
+/* ---------- WELK ORGAAN? ---------- */
+var WO=[['O','Statolietorgaan in het ovale blaasje (horizontaal)'],['R','Statolietorgaan in het ronde blaasje (verticaal)'],['A','Ampullaorganen (draaien)']];
+var SORT=[
+{t:'Je skateboard versnelt vooruit.',a:'O',ex:'Horizontale versnelling = ovale blaasje.'},
+{t:'De auto waarin je zit remt.',a:'O',ex:'Horizontale vertraging = ovale blaasje. Je hoofd beweegt naar voren.'},
+{t:'De trein vertrekt uit het station.',a:'O',ex:'Horizontale versnelling = ovale blaasje.'},
+{t:'Een lift vertrekt naar boven.',a:'R',ex:'Verticale verplaatsing (stijgen) = ronde blaasje.'},
+{t:'Je springt op met je skateboard (ollie).',a:'R',ex:'Verticale verplaatsing = ronde blaasje.'},
+{t:'Je landt na een sprong.',a:'R',ex:'Verticale verplaatsing (dalen) = ronde blaasje.'},
+{t:'Een raket schiet recht omhoog.',a:'R',ex:'De astronaut voelt een grote druk op zijn statolietorganen: verticaal = ronde blaasje.'},
+{t:'Je knikt "ja".',a:'A',ex:'Een draaibeweging van het hoofd = ampullaorganen.'},
+{t:'Je draait je hoofd naar links en rechts.',a:'A',ex:'Draaien = ampullaorganen.'},
+{t:'Je kantelt je hoofd opzij.',a:'A',ex:'In de cursus (fig. 11): zijwaarts kantelen prikkelt de ampullaorganen.'},
+{t:'Een ballerina draait rond.',a:'A',ex:'Ronddraaien = ampullaorganen.'}
+];
+
+/* ---------- KETTING EN WERKING ---------- */
+var WEG=[
+{q:'Een koorddanser verliest bijna zijn evenwicht.',labels:ROLES,items:['verandering in de positie van zijn lichaam','evenwichtsreceptoren in het inwendige oor','zenuwen en hersenen','spieren (in zijn armen)','hij beweegt zijn armen om zijn evenwicht te bewaren'],ex:'Een zwaartekrachtprikkel is een fysische prikkel.'},
+{q:'De koorddanser is bang om te vallen.',labels:ROLES,items:['dreigende val','evenwichtsreceptoren','zenuwen, hersenen en hormonaal stelsel','bijnieren (klieren)','adrenaline wordt afgescheiden'],ex:'Hier is de effector een klier: de reactie is klierafscheiding.'},
+{q:'Je versnelt op je skateboard. Zet in volgorde.',items:['je skateboard versnelt','je hoofd blijft door de traagheid achter','de statolieten in het ovale blaasje bewegen nog trager dan de gelatineuze massa','de gelatineuze massa vervormt','de haartjes van de haarcellen buigen om','impulsen via de evenwichtszenuw naar de hersenen'],ex:'Horizontale beweging = ovale blaasje.'},
+{q:'Je draait je hoofd. Zet in volgorde.',items:['je draait je hoofd','de halfcirkelvormige kanalen en ampullaorganen draaien mee','de vloeistof in de kanalen beweegt door de traagheid later','de gelatineuze massa en de haartjes bewegen mee','de haarcellen worden geprikkeld','impulsen via de zenuwvezels naar de hersenen'],ex:'Draaien = ampullaorganen. Hier spelen geen statolieten mee.'}
+];
+
+/* ---------- LEG UIT ---------- */
+var LEGUIT=[
+{q:'Leg het verschil uit tussen de statolietorganen en de ampullaorganen: waar liggen ze en wat registreren ze?',keys:[{l:'statolietorganen: in het ronde en ovale blaasje',a:['blaasje']},{l:'statolietorganen: stand van het hoofd / horizontale of verticale verplaatsing',a:['stand','positie','horizont','vertica','versnel']},{l:'ampullaorganen: in de ampulla / basis van de kanalen',a:['ampulla','kanal','basis']},{l:'ampullaorganen: draaibeweging',a:['draai','rond']}],m:'De statolietorganen liggen in het ronde en het ovale blaasje. Ze geven informatie over de stand van het hoofd en over horizontale of verticale verplaatsingen. De ampullaorganen liggen in de ampulla, aan de basis van de drie halfcirkelvormige kanalen. Ze geven informatie over de draaibeweging van het hoofd.'},
+{q:'Leg uit hoe de statolietorganen werken als je versnelt op je skateboard.',keys:[{l:'ovale blaasje',a:['ovale','ovaal']},{l:'traagheid: hoofd blijft achter',a:['traag','inertie','achter']},{l:'statolieten bewegen trager dan de gelatineuze massa',a:['statoliet']},{l:'massa vervormt, haartjes buigen om',a:['vervorm','buig']},{l:'impulsen naar de hersenen',a:['impuls','hersen','zenuw']}],m:'Een horizontale versnelling wordt geregistreerd in het ovale blaasje. Door de traagheid komt je hoofd later in beweging dan het skateboard en beweegt het naar achteren. De statolieten bewegen nog trager dan de gelatineuze massa. Daardoor vervormt de massa en buigen de haartjes van de haarcellen om. Die geven impulsen via de evenwichtszenuw naar de hersenen.'},
+{q:'Leg uit hoe de ampullaorganen werken als je je hoofd draait.',keys:[{l:'kanalen en ampullaorganen draaien mee',a:['draai','mee']},{l:'vloeistof beweegt later (traagheid)',a:['vloeistof']},{l:'gelatineuze massa beweegt',a:['massa','gelatin']},{l:'haartjes buigen / haarcellen geprikkeld',a:['haar','buig','prikkel']},{l:'impulsen naar de hersenen',a:['impuls','hersen']}],m:'Als je je hoofd draait, draaien de halfcirkelvormige kanalen en de ampullaorganen mee. Door de traagheid beweegt de vloeistof in de kanalen iets later. Daardoor bewegen de gelatineuze massa en de haartjes van de haarcellen mee. De haarcellen worden geprikkeld en sturen impulsen via de zenuwvezels naar de hersenen.'},
+{q:'Leg uit waarom elke draaibeweging van je hoofd kan worden waargenomen.',keys:[{l:'drie halfcirkelvormige kanalen',a:['drie','3']},{l:'in drie dimensies / alle richtingen',a:['dimensie','richting']},{l:'één of alle drie de ampullaorganen',a:['ampulla']}],m:'Er zijn drie halfcirkelvormige kanalen die in drie dimensies liggen. Daardoor wordt elke draaibeweging, in alle richtingen, door één of alle drie de ampullaorganen opgepikt.'},
+{q:'Leg uit wat het evenwichtscentrum doet.',keys:[{l:'verzamelt informatie',a:['verzamel','info']},{l:'fotoreceptoren in de ogen',a:['foto','ogen','oog']},{l:'mechanoreceptoren in de spieren',a:['mechano','spier']},{l:'evenwichtsreceptoren',a:['evenwichtsrec','evenwichtsorg','statoliet','ampulla']},{l:'combineert tot een totaalbeeld',a:['combin','totaal']}],m:'Het evenwichtscentrum in de hersenen verzamelt informatie van de fotoreceptoren in de ogen, de mechanoreceptoren in de spieren en de evenwichtsreceptoren. Het combineert die informatie tot een totaalbeeld van het lichaam, zodat de hersenen gepast kunnen reageren.'},
+{q:'Leg het verschil uit tussen het ronde en ovale blaasje en het ronde en ovale venster.',keys:[{l:'blaasjes: evenwicht',a:['evenwicht']},{l:'blaasjes: statolietorganen, gevuld met vocht',a:['statoliet','vocht']},{l:'vensters: horen / slakkenhuis',a:['horen','slakkenhuis','gehoor']}],m:'Het ronde en het ovale blaasje zijn gevuld met vocht en bevatten de statolietorganen: ze dienen voor het evenwicht. Het ronde en het ovale venster horen bij het slakkenhuis: ze dienen voor het horen.'},
+{q:'Leg met de schakels van de ketting uit hoe een koorddanser zijn evenwicht bewaart.',keys:[{l:'prikkel: verandering van positie (zwaartekracht)',a:['positie','zwaartekracht','verander']},{l:'evenwichtsreceptoren',a:['evenwichtsrec','receptor']},{l:'zenuwen en hersenen (conductor)',a:['zenuw','hersen']},{l:'spieren (effector)',a:['spier']},{l:'beweegt zijn armen',a:['arm']}],m:'De positie van zijn lichaam verandert (zwaartekrachtprikkel). De evenwichtsreceptoren in het inwendige oor registreren dat en sturen impulsen via de zenuwen naar de hersenen (conductoren). De hersenen sturen impulsen naar de spieren (effectoren): hij beweegt zijn armen om zijn evenwicht te bewaren.'},
+{q:'Je staat in een lift die naar boven vertrekt. Leg uit welk orgaan geprikkeld wordt en hoe.',keys:[{l:'statolietorganen',a:['statoliet']},{l:'ronde blaasje',a:['ronde','rond']},{l:'verticale verplaatsing',a:['vertica','stijg','omhoog']},{l:'traagheid: statolieten blijven achter',a:['traag','achter']},{l:'haartjes buigen om',a:['buig','haar']}],m:'Een verticale verplaatsing wordt geregistreerd door de statolietorganen in het ronde blaasje. Door de traagheid blijven de statolieten achter, de gelatineuze massa vervormt en de haartjes van de haarcellen buigen om. Dat geeft impulsen naar de hersenen.'}
+];
+
+/* ---------- TOETS ---------- */
+var POOL=[
+{y:'wn',q:'Zowel statolietorganen als ampullaorganen bevatten evenwichtsreceptoren.',a:true,ex:'Allebei bevatten ze haarcellen die als evenwichtsreceptoren werken.'},
+{y:'wn',q:'De statolieten komen enkel voor op de gelatineuze massa in het ronde en het ovale blaasje.',a:true,ex:'De ampullaorganen hebben geen statolieten.'},
+{y:'wn',q:'Zowel statolietorganen als ampullaorganen beschikken over een gelatineuze massa met daarin haarcellen.',a:true,ex:'In beide liggen de haartjes van de haarcellen in een gelatineuze massa.'},
+{y:'wn',q:'De statolieten op de ampullaorganen worden aangetrokken door de zwaartekracht.',a:false,ex:'Op de ampullaorganen liggen geen statolieten.'},
+{y:'wn',q:'Als je in een lift staat die omhoog gaat, zijn het vooral de ampullaorganen die maken dat je je evenwicht bewaart.',a:false,ex:'Verticale verplaatsing: de statolietorganen in het ronde blaasje.'},
+{y:'wn',q:'De haarcellen in het ronde blaasje zijn gebogen als je hoofd rechtop staat.',a:true,ex:'Ze staan horizontaal en de zwaartekracht laat de massa vervormen, waardoor de haartjes ombuigen.'},
+{y:'wn',q:'Het evenwichtsorgaan ligt in het middenoor.',a:false,ex:'Het evenwichtsorgaan ligt in het inwendige oor.'},
+{y:'wn',q:'Het ronde en het ovale blaasje zijn hetzelfde als het ronde en het ovale venster.',a:false,ex:'Blaasjes = evenwicht. Vensters = slakkenhuis (horen).'},
+{y:'wn',q:'De ampulla is een verdikking onderaan elk halfcirkelvormig kanaal.',a:true,ex:'In de ampulla liggen de ampullaorganen.'},
+{y:'wn',q:'Statolieten worden ook evenwichtssteentjes genoemd.',a:true,ex:'Het zijn kalksteentjes op de gelatineuze massa.'},
+{y:'wn',q:'Als je je hoofd stilhoudt, worden de ampullaorganen geprikkeld.',a:false,ex:'Ze worden pas geprikkeld als het hoofd draait.'},
+{y:'wn',q:'Als je versnelt op je skateboard, beweegt je hoofd door de traagheid naar voren.',a:false,ex:'Bij een versnelling beweegt je hoofd naar achteren. Bij een vertraging naar voren.'},
+{y:'wn',q:'Het ovale blaasje registreert vooral verticale verplaatsingen.',a:false,ex:'Ovale blaasje = horizontaal. Ronde blaasje = verticaal.'},
+{y:'wn',q:'Het evenwichtscentrum gebruikt ook informatie van de ogen.',a:true,ex:'De fotoreceptoren in de ogen geven de situering van het lichaam in de omgeving.'},
+{y:'mc',q:'Waar ligt het evenwichtsorgaan?',opts:['in het inwendige oor','in het middenoor','in de hersenen'],a:0,ex:'In het inwendige oor, naast het slakkenhuis.'},
+{y:'mc',q:'Waar liggen de ampullaorganen?',opts:['in de ampulla, onderaan de halfcirkelvormige kanalen','in het ronde blaasje','in het slakkenhuis'],a:0,ex:'Aan de basis van de drie halfcirkelvormige kanalen.'},
+{y:'mc',q:'Waardoor buigen de haartjes in een statolietorgaan om als je stilstaat?',opts:['de zwaartekracht trekt aan de statolieten','de vloeistof in de kanalen beweegt','het trommelvlies trilt'],a:0,ex:'Statolieten worden door de zwaartekracht aangetrokken.'},
+{y:'mc',q:'Een auto remt. Welk deel registreert dat vooral?',opts:['het statolietorgaan in het ovale blaasje','het statolietorgaan in het ronde blaasje','de ampullaorganen'],a:0,ex:'Horizontale vertraging = ovale blaasje.'},
+{y:'mc',q:'Je springt omhoog. Welk deel registreert dat vooral?',opts:['het statolietorgaan in het ronde blaasje','het statolietorgaan in het ovale blaasje','de ampullaorganen'],a:0,ex:'Verticale verplaatsing = ronde blaasje.'},
+{y:'mc',q:'Je knikt "ja". Wat wordt vooral geprikkeld?',opts:['de ampullaorganen','de statolietorganen in het ovale blaasje','het slakkenhuis'],a:0,ex:'Een draaibeweging van het hoofd = ampullaorganen.'},
+{y:'mc',q:'Hoeveel halfcirkelvormige kanalen heeft het evenwichtsorgaan?',opts:['drie','twee','vier'],a:0,ex:'Drie, in drie dimensies.'},
+{y:'mc',q:'Waarmee zijn het ronde en het ovale blaasje gevuld?',opts:['met vocht','met lucht','met statolieten'],a:0,ex:'Met vocht. De statolieten liggen op de gelatineuze massa.'},
+{y:'mc',q:'Wat maken de bijnieren als een koorddanser bang is om te vallen?',opts:['adrenaline','auxine','oorsmeer'],a:0,ex:'Adrenaline, door angst en stress.'},
+{y:'mc',q:'Waarom kan een astronaut misselijk worden als de raket opstijgt?',opts:['er komt een grote druk op zijn statolietorganen','zijn ampullaorganen hebben geen vloeistof','zijn trommelvlies scheurt'],a:0,ex:'Uit de cursus: grote druk op de statolietorganen.'},
+{y:'mc',q:'Hoe voorkomt een ballerina misselijkheid tijdens het ronddraaien?',opts:['ze concentreert zich op een punt','ze sluit haar oren','ze houdt haar adem in'],a:0,ex:'Uit de cursus: ze concentreert zich op een punt.'},
+{y:'mc',q:'Welke receptoren geven informatie over de situering van je lichaam in de omgeving?',opts:['de fotoreceptoren in de ogen','de fonoreceptoren','de chemoreceptoren'],a:0,ex:'De ogen geven een idee van de situering van het lichaam in de omgeving.'},
+{y:'or',q:'Je draait je hoofd. Zet in volgorde.',items:['kanalen draaien mee','vloeistof beweegt later','gelatineuze massa beweegt','haartjes buigen om','impulsen naar de hersenen'],ex:'Door de traagheid blijft de vloeistof even achter.'},
+{y:'or',q:'Zet de schakels in volgorde voor de koorddanser.',items:['verandering van positie','evenwichtsreceptoren','zenuwen en hersenen','spieren','armen bewegen'],ex:'Prikkel → receptor → conductor → effector → reactie.'}
+];
+
+/* ---------- HULPFUNCTIES ---------- */
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function rich(s){return s.split('**').map(function(x,i){return i%2?h('b',{key:i,className:'k'},x):x})}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function stampNow(){var d=new Date();return d.toLocaleDateString('nl-BE')+' '+d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})}
+function toTop(){try{window.scrollTo(0,0)}catch(e){}}
+
+/* ---------- COMPONENTEN ---------- */
+function MC(pr){
+  var order=useMemo(function(){var o=pr.opts.map(function(x,i){return i});return pr.fixed?o:shuffle(o)},[]);
+  var s=useState(null),pick=s[0],setPick=s[1];var done=pick!==null;
+  return h('div',null,pr.extra||null,h('div',{className:'q'},rich(pr.q)),
+    order.map(function(i){return h('button',{key:i,disabled:done,className:'opt'+(done?(i===pr.a?' ok':i===pick?' bad':' off'):''),onClick:function(){setPick(i)}},pr.opts[i])}),
+    done&&h('div',{className:'ex'},h('b',null,pick===pr.a?'Juist. ':'Niet juist. '),rich(pr.ex)),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(pick===pr.a)}},'Verder →'));
+}
+
+function Order(pr){
+  var pool=useMemo(function(){return shuffle(pr.items.map(function(x,i){return i}))},[]);
+  var s1=useState(0),n=s1[0],setN=s1[1];var s2=useState(0),err=s2[0],setErr=s2[1];var s3=useState(null),fl=s3[0],setFl=s3[1];
+  var done=n===pr.items.length;
+  function tap(i){if(i===n){setN(n+1)}else{setErr(err+1);setFl(i);setTimeout(function(){setFl(null)},400)}}
+  return h('div',null,h('div',{className:'q'},rich(pr.q)),
+    pr.items.map(function(t,i){return i>n?null:h('div',{key:i,className:'slot'+(i<n?' fill':'')},pr.labels&&h('span',{className:'lab'},pr.labels[i]),i<n?t:'… stap '+(i+1)+' van '+pr.items.length)}),
+    !done&&h('p',{className:'muted'},pr.labels?'Tik aan wat bij de volgende schakel hoort.':'Tik aan wat als volgende komt.'),
+    !done&&pool.filter(function(i){return i>=n}).map(function(i){return h('button',{key:i,className:'opt'+(fl===i?' bad shake':''),onClick:function(){tap(i)}},pr.items[i])}),
+    done&&h('div',{className:'ex'},h('b',null,err===0?'Foutloos. ':err+(err>1?' fouten. ':' fout. ')),rich(pr.ex||'')),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(err===0)}},'Verder →'));
+}
+
+function ReadCard(pr){
+  var c=pr.c;var s1=useState(0),n=s1[0],setN=s1[1];var s2=useState(true),wait=s2[0],setWait=s2[1];
+  var all=n>=c.p.length;
+  useEffect(function(){if(all)return;setWait(true);var w=c.p[n].split(' ').length;var t=setTimeout(function(){setWait(false)},Math.min(6000,Math.max(1500,w*110)));return function(){clearTimeout(t)}},[n]);
+  return h('div',null,h('h2',null,c.t),
+    c.p.map(function(p,i){return h('p',{key:i,className:'p'+(all||i===n?'':i<n?' read':' dim')},rich(p))}),
+    !all&&h('button',{className:'btn',disabled:wait,onClick:function(){setN(n+1)}},wait?'Lees…':(n===c.p.length-1?'Gelezen ✓ → check':'Gelezen ✓')),
+    all&&h('div',{className:'card'},h('div',{className:'muted'},'Snelle check'),h(MC,{q:c.c.q,opts:c.c.opts,a:c.c.a,ex:c.c.ex,onDone:pr.onDone})));
+}
+
+function Sort1(pr){
+  var it=pr.it;var s=useState(null),pick=s[0],setPick=s[1];var done=pick!==null;
+  var O=pr.O||[['dier','Dier'],['plant','Plant'],['beide','Allebei']];
+  return h('div',null,h('p',{className:'muted'},pr.prompt||'Bij dieren, bij planten of allebei?'),
+    h('div',{className:'card',style:{fontSize:'21px',fontWeight:800,textAlign:'center',padding:'26px 14px'}},it.t),
+    h('div',{className:pr.col?'':'row'},O.map(function(o){return h('button',{key:o[0],disabled:done,className:'opt'+(done?(o[0]===it.a?' ok':o[0]===pick?' bad':' off'):''),style:{textAlign:pr.col?'left':'center'},onClick:function(){setPick(o[0])}},o[1])})),
+    done&&h('div',{className:'ex'},h('b',null,pick===it.a?'Juist. ':'Niet juist. '),it.ex),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(pick===it.a)}},'Verder →'));
+}
+
+function LegUit(pr){
+  var it=pr.it;var s1=useState(''),txt=s1[0],setTxt=s1[1];var s2=useState(null),res=s2[0],setRes=s2[1];
+  function check(){var t=norm(txt);setRes(it.keys.map(function(k){return k.a.some(function(a){return t.indexOf(norm(a))>=0})}))}
+  var f=res?res.filter(Boolean).length:0;
+  return h('div',null,h('p',{className:'muted'},'Schrijf je antwoord in volledige zinnen, zoals op de toets.'),h('div',{className:'q'},it.q),
+    h('textarea',{value:txt,disabled:!!res,onChange:function(e){setTxt(e.target.value)},placeholder:'Typ hier je uitleg…'}),
+    !res&&h('button',{className:'btn',disabled:txt.trim().length<20,onClick:check},txt.trim().length<20?'Schrijf minstens één zin':'Controleer'),
+    res&&h('div',{className:'card'},h('b',null,f+' van '+it.keys.length+' kernideeën gevonden'),
+      it.keys.map(function(k,i){return h('div',{key:i,className:'kw'},(res[i]?'✅ ':'❌ ')+k.l)})),
+    res&&h('div',{className:'ex'},h('b',null,'Modelantwoord: '),it.m),
+    res&&h('p',{className:'muted'},'De controle zoekt naar sleutelwoorden. Vergelijk ook zelf met het modelantwoord.'),
+    res&&h('button',{className:'btn',onClick:function(){pr.onDone(f,it.keys.length)}},'Verder →'));
+}
+
+function Result(pr){
+  var s=useState(stampNow),stamp=s[0];var s2=useState(''),msg=s2[0],setMsg=s2[1];
+  var min=Math.max(1,Math.round((pr.ms!=null?pr.ms:Date.now()-pr.start)/60000));
+  var text='Biologie · Thema '+T.nr+' · '+T.title+'\n'+pr.rit+'\nScore: '+pr.score+'\n'+pr.lines.join('\n')+'\nPoging '+pr.attempt+' · '+stamp+' · '+min+' min';
+  useEffect(function(){store.set(pr.skey,{score:pr.score,stamp:stamp})},[]);
+  function share(){
+    if(navigator.share){navigator.share({text:text}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){setMsg('Gekopieerd: plak het in een bericht.')},function(){setMsg('Kopiëren lukt niet: maak een screenshot.')})}
+    else setMsg('Maak een screenshot van deze kaart.');
+  }
+  return h('div',null,h('div',{className:'res'},
+      h('div',{className:'muted'},'Biologie · Thema '+T.nr),h('div',{style:{fontWeight:800,fontSize:'18px'}},pr.rit),
+      h('div',{className:'score'},pr.score),
+      pr.lines.map(function(l,i){return h('div',{key:i,className:'line'},l)}),
+      h('div',{className:'muted',style:{marginTop:'12px'}},'Poging '+pr.attempt+' · '+stamp+' · '+min+' min')),
+    h('button',{className:'btn',onClick:share},'📤 Stuur resultaat naar papa'),msg&&h('p',{className:'muted'},msg),
+    pr.extra||null,
+    h('button',{className:'btn ghost',onClick:pr.onExit},'Terug naar Thema '+T.nr));
+}
+
+function useAttempt(k){var s=useState(function(){var n=store.get(k,0)+1;store.set(k,n);return n});return s[0]}
+
+var PK='bio-t4-rit1-prog',DK='bio-t4-rit1-done';
+var STAGE_L=['Lezen','Benoem','Orgaan?','Ketting','Leg uit'];
+function idx(a){return a.map(function(x,k){return k})}
+function newProg(){var be=shuffle(idx(ORG)).concat(shuffle(idx(STAT)).map(function(k){return k+ORG.length}),shuffle(idx(AMP)).map(function(k){return k+ORG.length+STAT.length})),bc=[];
+  return{st:0,i:0,mx:store.get(DK,false)?4:0,res:{},ms:0,attempt:null,bo:be.concat(bc),so:shuffle(idx(SORT)),lo:shuffle(idx(LEGUIT)).slice(0,4)}}
+function Rit1(pr){
+  var s0=useState(function(){var p=pr.prog||newProg();if(p.attempt==null){var n=store.get('bio-t4-rit1',0)+1;store.set('bio-t4-rit1',n);p=Object.assign({},p,{attempt:n})}return p}),P=s0[0],setP=s0[1];
+  var tick=React.useRef(Date.now());
+  var S=useMemo(function(){return[
+    {items:CARDS,r:function(it,d){return h(ReadCard,{c:it,onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:P.bo.map(function(k){return BENOEM[k]}),r:function(it,d){return h(Benoem,{it:it,onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:P.so.map(function(k){return SORT[k]}),r:function(it,d){return h(Sort1,{it:it,O:WO,col:true,prompt:'Welk deel van het evenwichtsorgaan wordt vooral geprikkeld?',onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:WEG,r:function(it,d){return h(Order,{q:it.q,items:it.items,labels:it.labels,ex:it.ex,onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:P.lo.map(function(k){return LEGUIT[k]}),r:function(it,d){return h(LegUit,{it:it,onDone:d})}}]},[]);
+  var fin=P.st>=S.length;
+  useEffect(function(){if(fin){store.set(DK,true);try{localStorage.removeItem(PK)}catch(e){}}else store.set(PK,P)},[P]);
+  function upd(o){var now=Date.now();var add=now-tick.current;tick.current=now;setP(function(p){return Object.assign({},p,o,{ms:p.ms+add})})}
+  function done(a,b){var r=Object.assign({},P.res);r[P.st+'-'+P.i]=[a,b];
+    if(P.i+1<S[P.st].items.length)upd({res:r,i:P.i+1});else upd({res:r,st:P.st+1,i:0,mx:Math.max(P.mx,P.st+1)});toTop()}
+  if(fin){
+    var sum=S.map(function(x,si){var a=0,b=0;x.items.forEach(function(_,ii){var r=P.res[si+'-'+ii];if(r){a+=r[0];b+=r[1]}});return [a,b]});
+    var nm=['Leeskaarten (checks)','Benoem','Welk orgaan?','Ketting foutloos','Leg uit (kernideeën)'];
+    var lines=nm.map(function(l,k){return l+': '+(sum[k][1]?sum[k][0]+'/'+sum[k][1]:'overgeslagen')});
+    var A=sum.reduce(function(s,x){return s+x[0]},0),B=sum.reduce(function(s,x){return s+x[1]},0);
+    return h(Result,{rit:'Rit 1 · Leren',score:(B?Math.round(A/B*100):0)+'%',lines:lines,ms:P.ms,attempt:P.attempt,skey:'bio-t4-rit1-last',onExit:pr.onExit});
+  }
+  var stage=S[P.st];var it=stage.items[P.i];
+  return h('div',null,
+    h('div',{className:'tabs'},STAGE_L.map(function(l,si){return h('button',{key:si,disabled:si>P.mx,className:'tab'+(si===P.st?' on':si<=P.mx?' done':''),onClick:function(){upd({st:si,i:0});toTop()}},l)})),
+    h('div',{className:'bar'},h('i',{style:{width:(P.i/stage.items.length*100)+'%'}})),
+    h('p',{className:'muted'},STAGE_L[P.st]+' · '+(P.i+1)+'/'+stage.items.length),
+    P.mx>=4&&P.st<4&&h('button',{className:'btn ghost',style:{padding:'10px',fontSize:'14px',margin:'0 0 8px'},onClick:function(){upd({st:S.length,i:0})}},'Rit 1 nu afsluiten → resultaatkaart'),
+    h('div',{key:P.st+'-'+P.i},stage.r(it,done)));
+}
+
+function Toets(pr){
+  var s0=useState(function(){var a=shuffle(POOL).slice(0,14).concat(shuffle(BENOEM).slice(0,4).map(function(x){return Object.assign({y:'bn'},x)}));
+    return shuffle(a).concat(shuffle(LEGUIT).slice(0,2).map(function(x){return Object.assign({y:'open'},x)}))}),qs=s0[0];
+  var s1=useState(0),i=s1[0],setI=s1[1];var s2=useState([]),pts=s2[0],setPts=s2[1];var s3=useState([]),wrong=s3[0],setWrong=s3[1];
+  var s5=useState(Date.now),start=s5[0];var attempt=useAttempt('bio-t4-rit2');
+  function next(p,q){setPts(pts.concat([p]));if(p<1)setWrong(wrong.concat([q]));setI(i+1);toTop()}
+  if(i>=qs.length){
+    var total=Math.round(pts.reduce(function(a,b){return a+b},0)*2)/2;
+    var review=h('div',{className:'card'},h('b',null,wrong.length?'Herbekijk deze vragen':'Alles juist!'),
+      wrong.map(function(q,k){var qq=q.y==='bn'?('Benoem: nummer '+q.n+' op het schema van '+DNAME[q.d]):q.q;
+        var ans=q.y==='wn'?(q.a?'Waar':'Niet waar'):q.y==='or'?q.items.join(' → '):q.y==='open'?q.m:q.y==='bn'?q.name:q.opts[q.a];
+        return h('div',{key:k,style:{borderTop:'1px solid #2e2d45',padding:'10px 0',fontSize:'15px',lineHeight:1.45}},h('div',null,qq),h('div',{style:{color:HL}},'→ '+ans))}));
+    return h(Result,{rit:'Rit 2 · Toets',score:total+'/'+qs.length,lines:['Fouten of half juist: '+wrong.length],start:start,attempt:attempt,skey:'bio-t4-rit2-last',extra:review,onExit:pr.onExit});
+  }
+  var q=qs[i];var body;
+  function d(ok){next(ok?1:0,q)}
+  if(q.y==='wn')body=h(MC,{q:q.q,opts:['Waar','Niet waar'],a:q.a?0:1,ex:q.ex,fixed:true,extra:h('p',{className:'muted'},'Waar of niet waar?'),onDone:d});
+  else if(q.y==='mc')body=h(MC,{q:q.q,opts:q.opts,a:q.a,ex:q.ex,onDone:d});
+  else if(q.y==='bn')body=h(Benoem,{it:q,onDone:d});
+  else if(q.y==='or')body=h(Order,{q:q.q,items:q.items,ex:q.ex,onDone:d});
+  else body=h(LegUit,{it:q,onDone:function(f,t){next(f/t>=0.99?1:f/t>=0.5?0.5:0,q)}});
+  return h('div',null,h('div',{className:'bar'},h('i',{style:{width:(i/qs.length*100)+'%'}})),
+    h('p',{className:'muted'},'Vraag '+(i+1)+'/'+qs.length),h('div',{key:i},body));
+}
+
+function Home(pr){
+  var r1=store.get('bio-t4-rit1-last',null),r2=store.get('bio-t4-rit2-last',null),prog=store.get(PK,null),free=store.get(DK,false);
+  var hasProg=prog&&prog.st<5&&(prog.st>0||prog.i>0);
+  return h('div',null,h('a',{className:'back',href:'index.html'},'← Alle thema\'s'),
+    h('div',{className:'muted',style:{marginTop:'14px',fontWeight:700,color:HL}},'BIOLOGIE · THEMA 4'),
+    h('h1',null,'Zwaartekrachtprikkels en evenwicht'),
+    h('p',{className:'muted'},'Cursus p. 68–75: van zwaartekrachtprikkel tot reactie, bouw en werking van het evenwichtsorgaan, interpretatie door de hersenen.'),
+    hasProg?h('button',{className:'btn big',onClick:function(){pr.go('r1',prog)}},'Rit 1 · Verdergaan',h('small',null,'Je was bij: '+STAGE_L[prog.st]+' · '+(prog.i+1))):
+      h('button',{className:'btn big',onClick:function(){pr.go('r1',null)}},'Rit 1 · Leren',h('small',null,'±25 min · 8 korte leeskaarten, benoem op 3 schema\'s, welk orgaan, ketting, leg uit')),
+    hasProg&&h('button',{className:'btn ghost',style:{padding:'11px',fontSize:'15px'},onClick:function(){try{localStorage.removeItem(PK)}catch(e){}pr.go('r1',null)}},'Rit 1 opnieuw beginnen'),
+    free&&h('p',{className:'muted'},'Rit 1 al eens volledig gedaan: alle stappen zijn vrij, kies zelf wat je herhaalt.'),
+    h('button',{className:'btn big ghost',onClick:function(){pr.go('r2',null)}},'Rit 2 · Toets',h('small',null,'±15 min · 20 vragen: ook benoemen op schema en 2 leg-uit-vragen')),
+    h('div',{className:'card muted'},'Tip: doe Rit 1 en Rit 2 op een ander moment. Stop je onderweg, dan ga je de volgende keer verder waar je was. Op het einde krijg je een resultaatkaart om door te sturen.'),
+    (r1||r2)&&h('div',{className:'card muted'},r1&&h('div',null,'Laatste Rit 1: '+r1.score+' · '+r1.stamp),r2&&h('div',null,'Laatste toets: '+r2.score+' · '+r2.stamp)));
+}
+
+function App(){
+  var s=useState({scr:'home',prog:null}),S=s[0],setS=s[1];
+  function go(x,prog){setS({scr:x,prog:prog||null});toTop()}
+  function home(){go('home')}
+  var content=S.scr==='r1'?h(Rit1,{prog:S.prog,onExit:home}):S.scr==='r2'?h(Toets,{onExit:home}):h(Home,{go:go});
+  return h('div',{className:'wrap'},S.scr!=='home'&&h('button',{className:'back',style:{background:'none',border:0,padding:0,fontFamily:'inherit',cursor:'pointer',color:'#a7a9be',fontSize:'14px'},onClick:home},S.scr==='r1'?'← Pauze (je voortgang is bewaard)':'← Stoppen'),content);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
