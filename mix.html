@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biologie · Mix-toets</title>
+<style>
+:root{--c:#e53170}
+body{margin:0;background:#0f0e17;color:#fffffe;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 70px}
+h1{font-size:25px;margin:6px 0 4px}h2{font-size:21px;margin:8px 0 14px;color:var(--c)}
+.muted{color:#a7a9be;font-size:14px;line-height:1.45}
+a.back{color:#a7a9be;text-decoration:none;font-size:14px}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:800;color:#0f0e17;background:var(--c);margin:12px 0;cursor:pointer;font-family:inherit}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:#24233a;color:#fffffe}
+.big{text-align:left;padding:18px}.big small{display:block;font-weight:500;font-size:14px;margin-top:4px;opacity:.85}
+.card{background:#1b1a2a;border-radius:16px;padding:16px;margin:12px 0}
+.p{line-height:1.6;font-size:17px;margin:0 0 14px;transition:opacity .3s,filter .3s}
+.p.read{opacity:.55}.p.dim{opacity:.15;filter:blur(3px)}
+b.k{color:var(--c)}
+.q{font-size:18px;font-weight:700;line-height:1.45;margin:4px 0 12px}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border:2px solid #2e2d45;border-radius:12px;background:#24233a;color:#fffffe;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+.opt.ok{background:#2cb67d;border-color:#2cb67d;color:#0f0e17}
+.opt.bad{background:#e53170;border-color:#e53170}
+.opt.off{opacity:.4}
+.ex{background:#24233a;border-left:4px solid var(--c);padding:12px;border-radius:10px;margin-top:12px;line-height:1.5;font-size:15px}
+.tabs{display:flex;gap:5px;margin:10px 0 6px}
+.tab{flex:1;padding:8px 2px;border-radius:9px;background:#1b1a2a;font-size:11.5px;font-weight:700;border:0;color:#5f5e75;font-family:inherit}
+.tab.on{background:var(--c);color:#0f0e17}.tab.done{color:#fffffe;background:#24233a}
+.bar{height:6px;background:#24233a;border-radius:3px;margin:6px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);transition:width .3s}
+.slot{padding:11px 12px;margin:6px 0;border-radius:10px;border:2px dashed #2e2d45;color:#5f5e75;font-size:15px}
+.slot.fill{border:2px solid var(--c);color:#fffffe;background:#3a1a28}
+.lab{display:inline-block;min-width:96px;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--c);letter-spacing:.04em}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.row{display:flex;gap:8px}.row .btn{margin:6px 0}
+textarea{width:100%;box-sizing:border-box;min-height:120px;border-radius:12px;padding:12px;font-size:16px;background:#0f0e17;color:#fffffe;border:2px solid #2e2d45;font-family:inherit}
+.kw{padding:6px 0;font-size:15px}
+.res{background:linear-gradient(160deg,#3a1a28,#1b1a2a);border:2px solid var(--c);border-radius:20px;padding:20px;text-align:center}
+.res .score{font-size:46px;font-weight:900;color:var(--c);margin:6px 0}
+.res .line{font-size:15px;margin:4px 0}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+var h=React.createElement,useState=React.useState,useEffect=React.useEffect,useMemo=React.useMemo;
+var T={nr:'mix',title:'Mix-toets'};
+var HL='#e53170';
+var POOL1=[
+{y:'wn',q:'De juiste ordening van klein naar groot is: cel – weefsel – stelsel – orgaan – organisme.',a:false,ex:'Orgaan komt vóór stelsel: cel – weefsel – orgaan – stelsel – organisme.'},
+{y:'wn',q:'In een orgaan kunnen meerdere weefsels voorkomen.',a:true,ex:'De maag bestaat bv. uit klierweefsel en spierweefsel.'},
+{y:'wn',q:'In een weefsel zitten meerdere soorten cellen.',a:false,ex:'Een weefsel bestaat uit cellen met dezelfde vorm, kleur en functie.'},
+{y:'wn',q:'Chemische prikkels zijn altijd uitwendige prikkels.',a:false,ex:'Er zijn ook inwendige chemoreceptoren, die bv. veranderingen in het bloed registreren.'},
+{y:'wn',q:'Mechanoreceptoren registreren temperatuurverschillen.',a:false,ex:'Mechanoreceptoren registreren druk. Thermoreceptoren registreren temperatuur.'},
+{y:'wn',q:'Fotoreceptoren zijn fysische prikkels.',a:false,ex:'Fotoreceptoren zijn receptoren, geen prikkels. Licht is de (fysische) prikkel.'},
+{y:'wn',q:'De signalen tussen receptor en effector gaan steeds via het zenuwstelsel.',a:false,ex:'Ze kunnen ook via het hormonaal stelsel gaan.'},
+{y:'wn',q:'Bij passieve elektroreceptie kunnen organismen worden opgespoord en verdoofd.',a:false,ex:'Verdoven gebeurt bij actieve elektroreceptie, waarbij het dier zelf een elektrisch veld opwekt.'},
+{y:'wn',q:'Een prikkel wordt geregistreerd als die de drempelwaarde overschrijdt.',a:true,ex:'Onder de drempelwaarde: geen impuls. Erboven: wel een impuls.'},
+{y:'wn',q:'Een receptor met een lage drempelwaarde is weinig gevoelig.',a:false,ex:'Een lage drempelwaarde betekent: heel gevoelig.'},
+{y:'wn',q:'Overprikkeling ontstaat als de prikkelintensiteit te groot is of als er te veel prikkels tegelijk zijn.',a:true,ex:'Beide situaties belasten de receptoren te veel.'},
+{y:'wn',q:'Gewenning is de enige manier om het lichaam te beschermen tegen overprikkeling.',a:false,ex:'Ook de prikkelfilter van de hersenen beschermt.'},
+{y:'wn',q:'Een tropie is een permanente, langzame reactie die onomkeerbaar is.',a:true,ex:'Een tropie is permanent en moeilijk of niet om te keren.'},
+{y:'wn',q:'Planten groeien naar het licht doordat auxine zich verplaatst naar de belichte kant en daar de groei stimuleert.',a:false,ex:'Auxine gaat naar de schaduwkant. Daar worden de cellen langer.'},
+{y:'wn',q:'Planten hebben zintuigcellen.',a:false,ex:'Planten hebben geen zintuigcellen, wel receptormoleculen in hun cellen.'},
+{y:'wn',q:'Ethyleen stimuleert het rijpen van vruchten.',a:true,ex:'Auxine stuurt de groeirichting, ethyleen de rijping.'},
+{y:'wn',q:'Het hormonaal stelsel is sneller dan het zenuwstelsel.',a:false,ex:'Het zenuwstelsel is snel, het hormonaal stelsel trager.'},
+{y:'wn',q:'Hoe intenser de prikkel, hoe meer impulsen per seconde.',a:true,ex:'De receptor stuurt dan meer impulsen per seconde.'},
+{y:'mc',q:'Welke receptoren liggen in het oor?',opts:['fonoreceptoren en evenwichtsreceptoren','fotoreceptoren en fonoreceptoren','chemoreceptoren en mechanoreceptoren'],a:0,ex:'Het oor bevat fonoreceptoren (geluid) én evenwichtsreceptoren.'},
+{y:'mc',q:'Waar liggen thermoreceptoren?',opts:['in de huid en de tong','in de neus en het oog','in het oor'],a:0,ex:'Thermoreceptoren liggen in de huid en de tong.'},
+{y:'mc',q:'Waar liggen chemoreceptoren?',opts:['in de tong, de neus en ook inwendig','alleen in de huid','in het oog'],a:0,ex:'Smaak en geur: tong en neus. Inwendig: bv. bloedsamenstelling.'},
+{y:'mc',q:'Welke klieren maken adrenaline?',opts:['de bijnieren','de speekselklieren','de hersenen'],a:0,ex:'De bijnieren maken adrenaline.'},
+{y:'mc',q:'Wat doet adrenaline NIET?',opts:['de hartslag vertragen','de bloeddruk verhogen','de spieren beter doorbloeden'],a:0,ex:'Adrenaline versnelt de hartslag: het lichaam maakt zich klaar om te vechten of te vluchten.'},
+{y:'mc',q:'Je bibbert van de kou. Wat is de effector?',opts:['de spieren','de thermoreceptoren','de hersenen'],a:0,ex:'Thermoreceptoren = receptor, hersenen = conductor, spieren = effector.'},
+{y:'mc',q:'Een hond ruikt voedsel en begint te kwijlen. Wat is de effector?',opts:['de speekselklieren','de neus','de zenuwen'],a:0,ex:'De speekselklieren reageren met klierafscheiding.'},
+{y:'mc',q:'Zonnebloemen draaien mee met de richting van het licht. Dat is…',opts:['fotonastie','fototropie','thermonastie'],a:0,ex:'Een tijdelijke beweging met het licht mee = fotonastie.'},
+{y:'mc',q:'Wortels groeien naar beneden, mee met de zwaartekracht. Dat is…',opts:['gravitropie','fototropie','thermonastie'],a:0,ex:'Reactie op zwaartekracht = gravitropie.'},
+{y:'mc',q:'Welk hormoon beïnvloedt de groeirichting van een plant?',opts:['auxine','ethyleen','adrenaline'],a:0,ex:'Auxine stuurt de groei. Ethyleen stimuleert het rijpen van vruchten.'},
+{y:'mc',q:'Wat is celstrekking?',opts:['cellen worden langer','cellen delen zich sneller','cellen sterven af'],a:0,ex:'Bij fototropie worden de cellen aan de schaduwkant langer.'},
+{y:'mc',q:'In het labo ruik je de chemische geur na een tijdje niet meer. Hoe heet dat?',opts:['gewenning','prikkelfilter','drempelwaarde daalt'],a:0,ex:'De prikkel blijft, maar de receptoren geven geen impulsen meer: gewenning.'},
+{y:'mc',q:'Tijdens de les hoor je het verkeer buiten niet, maar een ambulance wel. Waardoor?',opts:['de prikkelfilter van de hersenen','gewenning van de receptoren','pijn'],a:0,ex:'De hersenen filteren minder belangrijke prikkels weg en laten belangrijke door.'},
+{y:'mc',q:'Wanneer daalt je drempelwaarde voor geluiden?',opts:['als je bang bent','als je moe bent','als het warm is'],a:0,ex:'Als je bang bent, ben je gevoeliger voor geluiden: de drempelwaarde daalt.'},
+{y:'mc',q:'Welk dier doet aan elektroreceptie?',opts:['het vogelbekdier','de duif','de bij'],a:0,ex:'Duiven en bijen doen aan magnetoreceptie.'},
+{y:'mc',q:'Waarom hebben vooral waterdieren elektroreceptoren?',opts:['water geleidt elektriciteit goed','water is altijd donker','waterdieren hebben geen ogen'],a:0,ex:'Water geleidt elektriciteit goed, dus elektrische velden zijn er goed te registreren.'},
+{y:'mc',q:'Wat is een voorbeeld van een orgaan?',opts:['de maag','spierweefsel','het spijsverteringsstelsel'],a:0,ex:'Spierweefsel = weefsel, spijsverteringsstelsel = stelsel.'},
+{y:'mc',q:'Wat doet het parenchymweefsel van een plant?',opts:['opslag van voedingsstoffen en water, en fotosynthese','zwaartekracht registreren','hormonen transporteren'],a:0,ex:'Parenchymcellen hebben een grote vacuole (opslag) en bladgroenkorrels (fotosynthese).'},
+{y:'mc',q:'Honger is een…',opts:['inwendige prikkel','uitwendige prikkel','receptor'],a:0,ex:'Honger en dorst ontstaan in het lichaam zelf.'},
+{y:'mc',q:'Waarom reageren planten trager dan dieren?',opts:['hormonen moeten aangemaakt, getransporteerd en geïnterpreteerd worden','planten hebben te weinig licht','planten hebben trage zenuwen'],a:0,ex:'Planten hebben geen zenuwen. Ze werken met hormonen, en dat duurt langer.'},
+{y:'mc',q:'Wat is bij planten de effector?',opts:['de cel','het blad','auxine'],a:0,ex:'Synthese: bij planten is de effector de cel.'},
+{y:'or',q:'Zet in volgorde van klein naar groot.',items:['cel','weefsel','orgaan','stelsel','organisme'],ex:'Cellen → weefsel → orgaan → stelsel → organisme.'},
+{y:'or',q:'Zet de schakels in de juiste volgorde.',items:['prikkel','receptor','conductor','effector','reactie'],ex:'Tussen receptor en conductor, en tussen conductor en effector, gaat telkens een signaal.'},
+{y:'gr',g:1,q:'Ontstaat er een impuls?',opts:['Nee','Ja'],a:0,ex:'De intensiteit blijft onder de drempelwaarde.'},
+{y:'gr',g:2,q:'Ontstaat er een impuls?',opts:['Ja','Nee'],a:0,ex:'De intensiteit komt boven de drempelwaarde.'},
+{y:'gr',g:4,q:'Hoe heet wat er vanaf de stippellijn gebeurt?',opts:['gewenning','overprikkeling','prikkelfilter'],a:0,ex:'De drempelwaarde stijgt boven de intensiteit: geen impuls meer. Dat is gewenning.'}
+];
+var LEGUIT1=[
+{q:'Leg uit wat homeostase is.',keys:[{l:'evenwicht',a:['evenwicht']},{l:'inwendig milieu',a:['inwendig','binnen','milieu']},{l:'ondanks veranderingen in de omgeving',a:['verander','omgeving','buiten']}],m:'Homeostase is het proces waarbij een organisme zijn inwendig milieu in evenwicht houdt, ondanks veranderingen in de omgeving.'},
+{q:'Leg het verschil uit tussen het zenuwstelsel en het hormonaal stelsel als conductor.',keys:[{l:'zenuwstelsel = snel',a:['snel']},{l:'hormonaal stelsel = trager',a:['traag','trager','langzaam']},{l:'zenuwen / impulsen',a:['zenuw','impuls']},{l:'hormonen',a:['hormo']}],m:'Allebei geven ze informatie door (conductoren). Het zenuwstelsel is snel: zenuwen sturen impulsen verder. Het hormonaal stelsel werkt met hormonen en is trager.'},
+{q:'Leg uit hoe een plant naar het licht toe groeit (fototropie).',keys:[{l:'auxine',a:['auxine']},{l:'naar de schaduwkant',a:['schaduw','minder licht','donker','andere kant']},{l:'cellen worden langer (celstrekking)',a:['langer','strek','groei']},{l:'stengel buigt naar het licht',a:['buig','naar het licht','richting']}],m:'Het hormoon auxine verplaatst zich naar de schaduwkant van de stengel. Daar worden de cellen langer (celstrekking). Daardoor buigt de stengel naar het licht.'},
+{q:'Leg uit wat gewenning is.',keys:[{l:'de prikkel blijft (even sterk)',a:['blijft','zelfde','constant','lang']},{l:'drempelwaarde stijgt',a:['drempel']},{l:'geen impulsen meer',a:['geen impuls','niet meer','geen signa']}],m:'Bij een prikkel die blijft, stijgt de drempelwaarde. Na een tijdje geeft de receptor geen impulsen meer. Pas als de prikkel sterker wordt, weer wel. Zo beschermt het lichaam zich tegen overprikkeling.'},
+{q:'Leg uit wat de drempelwaarde van een prikkel is.',keys:[{l:'minimale / kleinste',a:['minim','kleinst','minst','laagst']},{l:'intensiteit / sterkte',a:['intensiteit','sterkte','sterk']},{l:'geregistreerd door de receptor',a:['registr','receptor','impuls','waarne']}],m:'De drempelwaarde is de minimale intensiteit die een prikkel moet hebben om door een receptor geregistreerd te worden.'},
+{q:'Leg uit hoe je lichaam reageert als je het koud hebt. Gebruik de schakels van de ketting.',keys:[{l:'thermoreceptoren in de huid',a:['thermo']},{l:'zenuwen / hersenen',a:['zenuw','hersen']},{l:'spieren',a:['spier']},{l:'bibberen',a:['bibber','tril']},{l:'warmte / temperatuur op peil',a:['warm','temperatuur']}],m:'Thermoreceptoren in de huid registreren de kou en sturen impulsen via de zenuwen naar de hersenen. De hersenen activeren de spieren: je bibbert. Bij het samentrekken komt warmte vrij, zo blijft je lichaamstemperatuur op peil.'},
+{q:'Leg het verschil uit tussen een tropie en een nastie.',keys:[{l:'tropie = permanent',a:['permanent','blijvend','niet omkeerbaar','onomkeerbaar']},{l:'tropie = langzaam',a:['langzaam','traag']},{l:'nastie = tijdelijk / omkeerbaar',a:['tijdelijk','omkeerbaar']},{l:'nastie = snel',a:['snel']}],m:'Een tropie is een langzame, permanente reactie die moeilijk of niet omkeerbaar is (bv. fototropie). Een nastie is een snelle, tijdelijke en omkeerbare beweging (bv. thermonastie).'},
+{q:'Leg het verschil uit tussen passieve en actieve elektroreceptie.',keys:[{l:'passief: velden van anderen registreren',a:['registr','opvang','waarne','voel']},{l:'actief: zelf een elektrisch veld opwekken',a:['zelf','eigen','opwek','maak']},{l:'prooien vinden',a:['prooi']}],m:'Bij passieve elektroreceptie registreert een dier alleen de zwakke elektrische velden van prooidieren. Bij actieve elektroreceptie wekt het dier zelf een elektrisch veld op; storingen in dat veld verraden andere organismen. Zo kunnen ze prooien vinden.'}
+];
+var POOL2=[
+{y:'wn',q:'Wenkbrauwen beschermen het oog tegen stofdeeltjes.',a:false,ex:'Wenkbrauwen: water en zweet. Wimpers houden stofdeeltjes tegen.'},
+{y:'wn',q:'Van buiten naar binnen onderscheiden we in de oogbol: het harde oogvlies, het netvlies en het vaatvlies.',a:false,ex:'Harde oogvlies – vaatvlies – netvlies.'},
+{y:'wn',q:'De iris is het voorste deel van het netvlies.',a:false,ex:'De iris is het voorste deel van het vaatvlies.'},
+{y:'wn',q:'De snelle pupilreflex zorgt voor de bescherming tegen te fel licht.',a:true,ex:'De kringspier vernauwt de pupil.'},
+{y:'wn',q:'De accommodatiespier is een kringspier die de vorm van de lens beïnvloedt.',a:true,ex:'Ze ligt in het straallichaam.'},
+{y:'wn',q:'De lensbandjes ontspannen wanneer de accommodatiespier opspant. De lens vlakt dan af.',a:false,ex:'De bandjes ontspannen inderdaad, maar de lens wordt dan boller.'},
+{y:'wn',q:'Kijk je naar een voorwerp dichtbij, dan zijn de lensbandjes ontspannen.',a:true,ex:'Spier samen, bandjes ontspannen, lens bol.'},
+{y:'wn',q:'Het nabijheidspunt ligt dichter bij ouderen dan bij jongeren.',a:false,ex:'Bij ouderen ligt het verder: de lens verliest elasticiteit.'},
+{y:'wn',q:'Er bevinden zich slechts drie soorten kegeltjes in het netvlies.',a:true,ex:'Voor rood, groen en blauw licht.'},
+{y:'wn',q:'Op de blinde vlek bevinden zich de meeste staafjes, op de gele vlek de meeste kegeltjes.',a:false,ex:'Op de blinde vlek liggen geen receptoren.'},
+{y:'wn',q:'Lichtprikkels worden van de staafjes naar de kegeltjes en van de kegeltjes naar de zenuwcellen en de oogzenuw doorgegeven.',a:false,ex:'Staafjes en kegeltjes zijn elk verbonden met zenuwcellen, die via zenuwvezels naar de oogzenuw gaan.'},
+{y:'wn',q:'Kleurenslechtziendheid en nachtblindheid zijn het gevolg van minder goed werkende kegeltjes.',a:false,ex:'Nachtblindheid: staafjes. Kleurenslechtziendheid: kegeltjes.'},
+{y:'wn',q:'Dieptezicht ontstaat doordat je beide ogen een (iets) ander beeld zien.',a:true,ex:'De hersenen voegen beide beelden samen.'},
+{y:'wn',q:'Optische illusies ontstaan omdat je ogen foutief waarnemen.',a:false,ex:'Ze nemen een loopje met je hersenen, niet met je ogen.'},
+{y:'wn',q:'Elk oog heeft zes oogspieren.',a:true,ex:'Vier rechte en twee schuine.'},
+{y:'wn',q:'Het beeld op het netvlies is verkleind en omgekeerd.',a:true,ex:'Door de bolle ooglens.'},
+{y:'wn',q:'Bij bijziendheid valt het scherpste beeld achter het netvlies.',a:false,ex:'Bijziend: vóór het netvlies. Verziend: achter.'},
+{y:'wn',q:'De pigmentlaag zorgt ervoor dat het licht in het oog weerkaatst.',a:false,ex:'Ze voorkomt juist dat het licht weerkaatst.'},
+{y:'wn',q:'Kleurenslechtziendheid komt meer voor bij vrouwen dan bij mannen.',a:false,ex:'Mannen ±1 op 12, vrouwen ±1 op 250.'},
+{y:'wn',q:'Met één oog heb je geen dieptezicht.',a:true,ex:'De hersenen vervolledigen het beeld, maar zonder dieptezicht.'},
+{y:'wn',q:'Het optisch chiasma is de kruising van de oogzenuwen.',a:true,ex:'Zo krijgt elke hersenhelft informatie van beide ogen.'},
+{y:'mc',q:'Waar kruisen de oogzenuwen elkaar?',opts:['in het optisch chiasma','in de blinde vlek','in de gele vlek'],a:0,ex:'Optisch chiasma = kruising van de oogzenuwen.'},
+{y:'mc',q:'Welke laag van het oog ligt het meest naar buiten?',opts:['het harde oogvlies','het vaatvlies','het netvlies'],a:0,ex:'Harde oogvlies – vaatvlies – netvlies.'},
+{y:'mc',q:'Wat is het hoornvlies?',opts:['het doorzichtige voorste deel van het harde oogvlies','het gekleurde deel van het vaatvlies','de opening in de iris'],a:0,ex:'Het harde oogvlies gaat vooraan over in het hoornvlies.'},
+{y:'mc',q:'Wat doet het glasachtig lichaam?',opts:['het geeft vorm en stevigheid en drukt het netvlies tegen het vaatvlies','het maakt traanvocht','het regelt de lichtinval'],a:0,ex:'Doorzichtige, geleiachtige massa.'},
+{y:'mc',q:'Waarmee zijn de oogkamers gevuld?',opts:['met oogvocht, dat een voedende functie heeft','met lucht','met glasachtig lichaam'],a:0,ex:'Beide oogkamers zijn gevuld met oogvocht.'},
+{y:'mc',q:'Welke spier trekt samen in fel licht?',opts:['de kringspier in de iris','de straalspier in de iris','de accommodatiespier'],a:0,ex:'Kringspier samen = pupil kleiner.'},
+{y:'mc',q:'Welke spier trekt samen als er weinig licht is?',opts:['de straalspier in de iris','de kringspier in de iris','de accommodatiespier'],a:0,ex:'Straalspier samen, kringspier ontspant = pupil groter.'},
+{y:'mc',q:'Wat is het nabijheidspunt?',opts:['het dichtstbijgelegen punt dat je zonder hulpmiddelen scherp ziet','het punt waar beide ogen op focussen','de plaats van de gele vlek'],a:0,ex:'Bereikt als de ooglens haar maximale bolvorm heeft.'},
+{y:'mc',q:'Wat is het fixatiepunt?',opts:['het punt waarop je met beide ogen focust','het dichtstbijgelegen punt dat je scherp ziet','de plaats waar de oogzenuw vertrekt'],a:0,ex:'De oogspieren richten beide ogen op hetzelfde punt.'},
+{y:'mc',q:'Welke lens helpt bij bijziendheid?',opts:['een holle (negatieve) lens','een bolle (positieve) lens','een leesbril'],a:0,ex:'Bijziend: beeld vóór het netvlies: holle lens.'},
+{y:'mc',q:'Wat geeft de iris haar kleur?',opts:['pigmentkorrels (melanine)','bloedvaten','oogvocht'],a:0,ex:'Melanine; ze beschermen ook tegen overmatige belichting.'},
+{y:'mc',q:'Hoeveel beelden per seconde zijn nodig voor een vloeiende beweging?',opts:['meer dan 25','meer dan 5','meer dan 100'],a:0,ex:'Elke impuls werkt 0,1 seconde na.'},
+{y:'mc',q:'Met welke test spoor je kleurenslechtziendheid op?',opts:['de Ishihara-test','een gehoortest','een laserbehandeling'],a:0,ex:'Ishihara-test met gekleurde stipjes.'},
+{y:'mc',q:'Wat is maculadegeneratie?',opts:['de kegeltjes in de gele vlek sterven af: zwarte vlek in het midden','vertroebeling van de ooglens','tekort aan vitamine A'],a:0,ex:'Macula lutea = gele vlek.'},
+{y:'mc',q:'Wat is cataract?',opts:['een vertroebeling van de ooglens','een te lange oogbol','nachtblindheid'],a:0,ex:'De lens kan vervangen worden door een kunstlens.'},
+{y:'mc',q:'Wat zijn fotopigmenten?',opts:['chemische stoffen die afbreken onder invloed van licht, waardoor een impuls ontstaat','de pigmentkorrels in de iris','kleurstoffen in het traanvocht'],a:0,ex:'Daarna worden ze opnieuw aangemaakt.'},
+{y:'mc',q:'Waartoe dienen de wenkbrauwen?',opts:['water en zweet uit het oog houden','stofdeeltjes tegenhouden','fel licht filteren'],a:0,ex:'De haartjes leiden het water opzij van je gezicht.'},
+{y:'or',q:'Zet de lagen van de oogwand van buiten naar binnen.',items:['harde oogvlies','vaatvlies','netvlies'],ex:'Harde oogvlies – vaatvlies – netvlies.'},
+{y:'or',q:'Zet in volgorde: je kijkt plots naar iets dichtbij.',items:['accommodatiespier trekt samen','lensbandjes ontspannen','ooglens wordt boller','scherp beeld op het netvlies'],ex:'Accommoderen.'}
+];
+var LEGUIT2=[
+{q:'Wat kan de iris aanpassen, wat is daarvan de functie en hoe gebeurt dit? Leg uit.',keys:[{l:'grootte van de pupil',a:['pupil']},{l:'lichtinval regelen / beschermen tegen te veel licht',a:['licht']},{l:'veel licht: kringspier trekt samen → pupil kleiner',a:['kringspier']},{l:'weinig licht: straalspier trekt samen → pupil groter',a:['straalspier']},{l:'kleiner / groter (vernauwen / vergroten)',a:['kleiner','vernauw','groter','vergroot']}],m:'De iris past de grootte van de pupil aan en regelt zo de lichtinval. Bij veel licht trekt de kringspier samen en vernauwt de pupil: het oog wordt beschermd tegen overmatig licht. Bij weinig licht trekt de straalspier samen en ontspant de kringspier: de pupil wordt groter en er komt meer licht binnen.'},
+{q:'Leg het verschil in functie uit tussen staafjes en kegeltjes.',keys:[{l:'kegeltjes: kleuren',a:['kleur']},{l:'kegeltjes: hoge drempelwaarde / veel licht nodig',a:['hoge','veel licht']},{l:'staafjes: zeer lichtgevoelig, lage drempelwaarde',a:['lage','lichtgevoelig','weinig licht']},{l:'staafjes: schemerlicht, grijze tinten / omtrek',a:['schemer','grijs','omtrek','donker']}],m:'Kegeltjes zorgen ervoor dat je kleuren ziet (drie soorten: rood, groen, blauw), maar ze hebben een hoge drempelwaarde en werken niet bij weinig licht. Staafjes zijn zeer lichtgevoelig (lage drempelwaarde): bij schemerlicht zie je dankzij de staafjes de omtrek van voorwerpen en grijze tinten.'},
+{q:'Het gezichtsveld van beide ogen overlapt. Wat betekent dat voor de verbinding tussen de ogen en de hersenen? Leg uit.',keys:[{l:'oogzenuwen',a:['oogzenuw','zenuw']},{l:'ze kruisen elkaar: optisch chiasma',a:['chiasma','kruis']},{l:'elke hersenhelft krijgt info van beide ogen',a:['beide ogen','hersenhelft','beide kanten','linker','rechter']},{l:'hersenen vormen één totaalbeeld',a:['totaalbeeld','samen']}],m:'De oogzenuwen van beide ogen kruisen elkaar in het optisch chiasma (kruising van de oogzenuwen). Daardoor krijgt elke hersenhelft informatie van beide ogen. Zo kunnen de hersenen de twee beelden samenvoegen tot één totaalbeeld met dieptezicht.'},
+{q:'Zijn staafjes en kegeltjes gelijkmatig verdeeld over het netvlies? Leg uit.',keys:[{l:'nee, niet gelijkmatig',a:['nee','niet gelijk','ongelijk']},{l:'gele vlek: meeste kegeltjes (scherp, kleur)',a:['gele vlek']},{l:'blinde vlek: geen receptoren (oogzenuw)',a:['blinde vlek']},{l:'zijkanten: enkel staafjes',a:['zijkant','rand']}],m:'Nee. Op de gele vlek ligt de grootste concentratie kegeltjes: daar zie je scherp en gekleurd. Op de blinde vlek, waar de oogzenuw het oog verlaat, liggen geen fotoreceptoren. Elders liggen staafjes en kegeltjes door elkaar, en aan de zijkanten van het netvlies liggen enkel staafjes.'},
+{q:'Het gezichtsveld van beide ogen overlapt. Wat betekent dat voor ons gezichtsvermogen en hoe heet het met een wetenschappelijke term?',keys:[{l:'stereoscopisch kijken',a:['stereoscop']},{l:'dieptezicht / ruimtezicht',a:['diepte','ruimte']},{l:'beide ogen zien vanuit een ander perspectief',a:['perspectief','verschil','ander beeld']},{l:'hersenen voegen samen tot een totaalbeeld',a:['samen','totaalbeeld']}],m:'We kijken stereoscopisch. Beide ogen zien hetzelfde voorwerp vanuit een iets ander perspectief. De hersenen voegen die twee beelden samen tot een totaalbeeld. Zo hebben we ruimte- of dieptezicht in het deel van het gezichtsveld dat zichtbaar is voor beide ogen.'},
+{q:'Hoe past het oog zich aan om scherp te zien als je naar iets dichtbij kijkt? Leg uit.',keys:[{l:'accommodatiespier trekt samen',a:['accommodatie','spier']},{l:'lensbandjes ontspannen',a:['ontspan','minder strak']},{l:'ooglens wordt boller',a:['boller','bol']},{l:'scherp beeld op het netvlies',a:['netvlies','scherp']}],m:'De accommodatiespier trekt samen, waardoor de lensbandjes ontspannen. De ooglens wordt door haar elasticiteit boller. Daardoor verandert de lichtbreking en valt het scherpste beeld weer op het netvlies.'},
+{q:'Leg uit wat bijziendheid is en hoe je het oplost.',keys:[{l:'veraf wazig',a:['veraf','ver ']},{l:'oogbol te lang of lens te bol',a:['lang','te bol']},{l:'beeld vóór het netvlies',a:['voor het netvlies','voor de netvlies','vóór']},{l:'holle (negatieve) lens',a:['holle','negatie']}],m:'Bij bijziendheid (myopie) zie je dichtbij scherp en veraf wazig. De oogbol is langer dan normaal of de ooglens blijft te bol. Het scherpste beeld valt vóór het netvlies. Een bril met holle (negatieve) lenzen helpt.'},
+{q:'Leg uit wat verziendheid is en hoe je het oplost.',keys:[{l:'dichtbij wazig',a:['dichtbij']},{l:'oogbol te kort of lens te vlak',a:['kort','vlak']},{l:'beeld achter het netvlies',a:['achter']},{l:'bolle (positieve) lens',a:['bolle','positie']}],m:'Bij verziendheid (hypermetropie) zie je veraf scherp en dichtbij wazig. De oogbol is korter of de ooglens blijft te vlak. Het scherpste beeld valt achter het netvlies. Een bril met bolle (positieve) lenzen helpt.'},
+{q:'Wat is de blinde vlek, en waarom merk je er normaal niets van?',keys:[{l:'plaats waar de oogzenuw het oog verlaat',a:['oogzenuw']},{l:'geen fotoreceptoren',a:['geen']},{l:'ogen bewegen / beeld valt nooit in beide ogen op de blinde vlek',a:['beide ogen','beweg','andere oog']}],m:'De blinde vlek is de plaats waar de oogzenuw het oog verlaat. Daar liggen geen fotoreceptoren, dus een beeld dat daarop valt, zie je niet. Omdat je ogen voortdurend bewegen en niet vanuit hetzelfde punt kijken, valt een beeld nooit in beide ogen op de blinde vlek.'},
+{q:'Leg uit welke functies traanvocht heeft.',keys:[{l:'voorkomt uitdroging',a:['uitdro','droog']},{l:'bacteriedodende enzymen',a:['bacter','enzym']},{l:'stofdeeltjes afvoeren naar de ooghoek',a:['stof','ooghoek']},{l:'via traankanaaltjes / traanbuis naar de neus',a:['traankana','traanbuis','neus','traanzak']}],m:'Traanvocht voorkomt dat het oog uitdroogt en bevat bacteriedodende enzymen. Bij het knipperen voert het stofdeeltjes af naar de binnenste ooghoek. Via de traankanaaltjes, het traanzakje en de traanbuis gaat het naar de neus- en keelholte.'},
+{q:'Leg uit waarom je een film als een vloeiende beweging ziet.',keys:[{l:'impuls blijft 0,1 seconde nawerken',a:['0,1','0.1','nawerk']},{l:'meer dan 25 beelden per seconde',a:['25']},{l:'traagheid van de ogen',a:['traag']}],m:'Elke impuls blijft nog 0,1 seconde nawerken. Volgen de beelden elkaar op met meer dan 25 beelden per seconde, dan werkt het vorige beeld nog na terwijl het volgende er al is. Door die traagheid van onze ogen zien we een vloeiende beweging.'}
+];
+var POOL3=[
+{y:'wn',q:'De vorm en de groeven in de oorschelp sturen geluidsgolven naar de gehoorgang.',a:true,ex:'Zo worden de geluidsgolven optimaal naar de gehoorgang gestuurd.'},
+{y:'wn',q:'De drie gehoorbeentjes zijn: hamer, aambeeld en stijgbeugel.',a:true,ex:'Ze liggen in de trommelholte van het middenoor.'},
+{y:'wn',q:'In het slakkenhuis komt eerst de vloeistof in de onderste gang in beweging en dan die in de bovenste gang.',a:false,ex:'Omgekeerd: het ovale venster sluit het bovenste kanaal af, daar begint de beweging.'},
+{y:'wn',q:'Het ronde venster geeft de geluidsgolf door aan de vloeistof in het slakkenhuis, het ovale venster vangt de beweging op.',a:false,ex:'Omgekeerd: het ovale venster geeft door, het ronde venster vangt op.'},
+{y:'wn',q:'De fonoreceptoren bevinden zich in de middelste gang van het slakkenhuis.',a:true,ex:'In het orgaan van Corti, in het middelste kanaal.'},
+{y:'wn',q:'Geluidsgolven doen de haarcellen in het orgaan van Corti trillen, waardoor de vloeistof in de kanalen in beweging komt.',a:false,ex:'Omgekeerd: eerst beweegt de vloeistof, daardoor buigen de haartjes van de haarcellen.'},
+{y:'wn',q:'Geluiden met een lage toonhoogte prikkelen het orgaan van Corti hoger in het slakkenhuis.',a:true,ex:'Lage tonen: in de top van het slakkenhuis.'},
+{y:'wn',q:'De interpretatie van het geluid gebeurt in de fonoreceptoren in het orgaan van Corti.',a:false,ex:'De interpretatie gebeurt in het gehoorcentrum van de hersenen.'},
+{y:'wn',q:'De buis van Eustachius verbindt de trommelholte met de keelholte.',a:true,ex:'Zo staat het middenoor in verbinding met de keelholte.'},
+{y:'wn',q:'Het middenoor is gevuld met vloeistof.',a:false,ex:'Het middenoor (trommelholte) is gevuld met lucht. Het slakkenhuis is gevuld met vloeistof.'},
+{y:'wn',q:'Het trommelvlies hoort bij het middenoor.',a:false,ex:'Het trommelvlies hoort bij het uitwendige oor. Het vormt de scheiding met het middenoor.'},
+{y:'wn',q:'De halfcirkelvormige kanalen zorgen voor het horen.',a:false,ex:'De halfcirkelvormige kanalen en het voorhof zijn evenwichtsorganen. Het slakkenhuis zorgt voor het horen.'},
+{y:'wn',q:'Het slakkenhuis is een opgerold buisje van ongeveer 35 mm lang.',a:true,ex:'35 mm lang en 2 mm diameter.'},
+{y:'wn',q:'Geluid is een chemische prikkel.',a:false,ex:'Geluid is een fysische prikkel.'},
+{y:'mc',q:'Welk gehoorbeentje is verbonden met het trommelvlies?',opts:['de hamer','het aambeeld','de stijgbeugel'],a:0,ex:'Hamer aan het trommelvlies, stijgbeugel aan het ovale venster.'},
+{y:'mc',q:'Welk gehoorbeentje is verbonden met het ovale venster?',opts:['de stijgbeugel','de hamer','het aambeeld'],a:0,ex:'De stijgbeugel laat het ovale venster trillen.'},
+{y:'mc',q:'Waarom worden de trillingen versterkt door de stijgbeugel?',opts:['ze heeft een veel kleiner oppervlak','ze is het grootste beentje','ze ligt in vloeistof'],a:0,ex:'Klein oppervlak: de trillingen worden gebundeld en versterkt.'},
+{y:'mc',q:'Waar liggen de haarcellen in het orgaan van Corti?',opts:['tussen het dakmembraan en het basaal membraan','in het trommelvlies','in de buis van Eustachius'],a:0,ex:'Miljoenen haarcellen liggen tussen dakmembraan en basaal membraan.'},
+{y:'mc',q:'Waar ligt het orgaan van Corti?',opts:['in het middelste kanaal van het slakkenhuis','in het bovenste kanaal','in de trommelholte'],a:0,ex:'Middelste kanaal van het slakkenhuis.'},
+{y:'mc',q:'Een geluid van 15 000 Hz: waar buigen de haren om?',opts:['in het begin van het slakkenhuis, bij het ovale venster','in de top van het slakkenhuis','nergens: dat hoor je niet'],a:0,ex:'Hoge frequentie (1500–20 000 Hz) = begin van het slakkenhuis.'},
+{y:'mc',q:'Een geluid van 100 Hz: waar buigen de haren om?',opts:['in de top van het slakkenhuis','in het begin, bij het ovale venster','in de gehoorgang'],a:0,ex:'Lage frequentie (20–600 Hz) = top.'},
+{y:'mc',q:'Een geluid van 30 000 Hz is…',opts:['ultrasoon: nauwelijks waarneembaar voor de mens','infrasoon','een lage toon'],a:0,ex:'Hoger dan 20 000 Hz = ultrasoon.'},
+{y:'mc',q:'Een geluid van 10 Hz is…',opts:['infrasoon: nauwelijks waarneembaar voor de mens','ultrasoon','een hoge toon'],a:0,ex:'Lager dan 20 Hz = infrasoon.'},
+{y:'mc',q:'Wat is de trommelholte?',opts:['de holte van het middenoor, gevuld met lucht','het kanaal met het orgaan van Corti','de holte achter de oorschelp'],a:0,ex:'De trommelholte = het middenoor, gevuld met lucht.'},
+{y:'mc',q:'Wat zijn de fonoreceptoren?',opts:['de haarcellen in het orgaan van Corti','de gehoorbeentjes','het trommelvlies'],a:0,ex:'De haarcellen in het orgaan van Corti zijn de eigenlijke fonoreceptoren.'},
+{y:'mc',q:'Welke delen van het inwendige oor zijn evenwichtsorganen?',opts:['de halfcirkelvormige kanalen en het voorhof','het slakkenhuis en het ovale venster','de hamer en het aambeeld'],a:0,ex:'Halfcirkelvormige kanalen + voorhof = evenwicht. Slakkenhuis = horen.'},
+{y:'mc',q:'Welk kanaal van het slakkenhuis is afgesloten door het ovale venster?',opts:['het bovenste kanaal','het onderste kanaal','het middelste kanaal'],a:0,ex:'Bovenste kanaal: ovale venster. Onderste kanaal: ronde venster.'},
+{y:'mc',q:'Waaruit bestaat de oorschelp?',opts:['kraakbeen bedekt met huid','bot','spierweefsel'],a:0,ex:'Kraakbeen bedekt met huid.'},
+{y:'mc',q:'Welk bot beschermt het middenoor en het inwendige oor?',opts:['het rotsbeen','het borstbeen','de hamer'],a:0,ex:'Het rotsbeen (deel van het slaapbeen).'},
+{y:'mc',q:'Wat is de effector als je met je hoofd wiebelt op muziek?',opts:['de spieren','de gehoorzenuw','de fonoreceptoren'],a:0,ex:'Spieren = effectoren.'},
+{y:'or',q:'Zet de gehoorbeentjes in volgorde, vanaf het trommelvlies.',items:['hamer','aambeeld','stijgbeugel'],ex:'Hamer → aambeeld → stijgbeugel.'},
+{y:'or',q:'Zet de delen in de volgorde waarin het geluid ze bereikt.',items:['oorschelp','gehoorgang','trommelvlies','gehoorbeentjes','ovale venster','slakkenhuis','gehoorzenuw'],ex:'Uitwendig oor → middenoor → inwendig oor → gehoorzenuw.'}
+];
+var LEGUIT3=[
+{q:'Leg uit hoe de gehoorbeentjes de trilling versterken.',keys:[{l:'hamer → aambeeld → stijgbeugel geven door',a:['hamer','aambeeld','doorge']},{l:'stijgbeugel heeft een kleiner oppervlak',a:['kleiner','klein opp','oppervlak']},{l:'trillingen gebundeld / versterkt',a:['gebundel','bundel','versterk']},{l:'hefboomwerking',a:['hefboom']}],m:'Het trommelvlies laat de hamer trillen, die geeft de trilling door aan het aambeeld en dat aan de stijgbeugel. De stijgbeugel heeft een veel kleiner oppervlak, waardoor de trillingen gebundeld en versterkt worden. Door die hefboomwerking worden de trillingen doorgegeven én versterkt.'},
+{q:'Leg uit waarom je met twee oren kunt horen uit welke richting een geluid komt.',keys:[{l:'impulsen uit beide oren',a:['beide','twee','allebei']},{l:'hersenen vergelijken',a:['vergelijk','bereken']},{l:'verschil in kracht en duur',a:['kracht','sterkte','duur','verschil']},{l:'stereofonisch horen',a:['stereo']}],m:'De fonoreceptoren in beide oren sturen impulsen naar de hersenen. De hersenen vergelijken die en berekenen het verschil in kracht en duur van elke geluidsgolf. Zo weet je uit welke richting het geluid komt: stereofonisch horen. Met één oor krijgen de hersenen maar informatie uit één bron.'},
+{q:'Leg uit hoe je een hoge en een lage toon van elkaar onderscheidt.',keys:[{l:'andere plaats in het slakkenhuis',a:['plaats','plek']},{l:'hoge toon: begin, bij het ovale venster',a:['begin','ovale','basis']},{l:'lage toon: in de top',a:['top']},{l:'haren buigen om',a:['haar','haren','buig']}],m:'Afhankelijk van de frequentie trillen de membranen op een andere plaats in het slakkenhuis en buigen de haren daar om. Bij een hoge toon gebeurt dat in het begin van het slakkenhuis, dicht bij het ovale venster. Bij een lage toon in de top.'},
+{q:'Leg uit hoe de fonoreceptoren geprikkeld worden.',keys:[{l:'vloeistof in het slakkenhuis beweegt',a:['vloeistof']},{l:'membranen bewegen (dak- en basaal membraan)',a:['membra']},{l:'haartjes van de haarcellen buigen om',a:['haar','buig']},{l:'impulsen via de gehoorzenuw',a:['impuls','zenuw']}],m:'De geluidsgolven zetten de vloeistof in het slakkenhuis in beweging. Daardoor bewegen het dakmembraan en het basaal membraan, en buigen de haartjes van de haarcellen (fonoreceptoren) in het orgaan van Corti om. Zo ontstaan impulsen die via de gehoorzenuw naar het gehoorcentrum gaan.'},
+{q:'Leg uit wat het trommelvlies doet.',keys:[{l:'membraan aan het einde van de gehoorgang',a:['membraan','gehoorgang','einde']},{l:'trilt mee met de geluidsgolven',a:['tril']},{l:'versterking (overgang lucht → vaste stof)',a:['versterk','vaste','lucht']},{l:'geeft door aan de hamer',a:['hamer','gehoorbeen']}],m:'Het trommelvlies is een membraan aan het einde van de gehoorgang. Het trilt mee als geluidsgolven het oor bereiken. De overgang van lucht naar een vaste middenstof zorgt voor versterking. De trilling gaat verder naar de hamer.'},
+{q:'Leg uit welke functies oorsmeer heeft.',keys:[{l:'vuil en stof blijven kleven',a:['vuil','stof','kleef','kleven']},{l:'haartjes duwen het naar buiten',a:['buiten','duw','haartjes']},{l:'houdt het trommelvlies soepel',a:['soepel']}],m:'In het oorsmeer blijven vuil en stof kleven. De haartjes in de gehoorgang duwen het vuile oorsmeer naar buiten. Oorsmeer houdt ook het trommelvlies soepel.'},
+{q:'Leg de rol uit van het ovale en het ronde venster.',keys:[{l:'ovale venster verbonden met de stijgbeugel',a:['stijgbeugel']},{l:'ovale venster trilt mee',a:['tril']},{l:'vloeistof komt in beweging',a:['vloeistof']},{l:'ronde venster vangt de beweging op',a:['vangt','opvang','op te vangen']}],m:'Het ovale venster sluit het bovenste kanaal af en is verbonden met de stijgbeugel. Als de stijgbeugel trilt, trilt het ovale venster mee en beweegt de vloeistof in het bovenste en het onderste kanaal. Het ronde venster, aan het onderste kanaal, vangt die beweging op.'},
+{q:'Welke geluiden kan de mens nauwelijks horen? Leg uit met de juiste termen.',keys:[{l:'hoger dan 20 000 Hz',a:['20 000','20000','20.000']},{l:'ultrasoon',a:['ultra']},{l:'lager dan 20 Hz',a:['20 hz','20hz','dan 20']},{l:'infrasoon',a:['infra']}],m:'Geluiden hoger dan 20 000 Hz (ultrasone geluiden) en lager dan 20 Hz (infrasone geluiden) kan de mens nauwelijks waarnemen.'}
+];
+var POOL4=[
+{y:'wn',q:'Zowel statolietorganen als ampullaorganen bevatten evenwichtsreceptoren.',a:true,ex:'Allebei bevatten ze haarcellen die als evenwichtsreceptoren werken.'},
+{y:'wn',q:'De statolieten komen enkel voor op de gelatineuze massa in het ronde en het ovale blaasje.',a:true,ex:'De ampullaorganen hebben geen statolieten.'},
+{y:'wn',q:'Zowel statolietorganen als ampullaorganen beschikken over een gelatineuze massa met daarin haarcellen.',a:true,ex:'In beide liggen de haartjes van de haarcellen in een gelatineuze massa.'},
+{y:'wn',q:'De statolieten op de ampullaorganen worden aangetrokken door de zwaartekracht.',a:false,ex:'Op de ampullaorganen liggen geen statolieten.'},
+{y:'wn',q:'Als je in een lift staat die omhoog gaat, zijn het vooral de ampullaorganen die maken dat je je evenwicht bewaart.',a:false,ex:'Verticale verplaatsing: de statolietorganen in het ronde blaasje.'},
+{y:'wn',q:'De haarcellen in het ronde blaasje zijn gebogen als je hoofd rechtop staat.',a:true,ex:'Ze staan horizontaal en de zwaartekracht laat de massa vervormen, waardoor de haartjes ombuigen.'},
+{y:'wn',q:'Het evenwichtsorgaan ligt in het middenoor.',a:false,ex:'Het evenwichtsorgaan ligt in het inwendige oor.'},
+{y:'wn',q:'Het ronde en het ovale blaasje zijn hetzelfde als het ronde en het ovale venster.',a:false,ex:'Blaasjes = evenwicht. Vensters = slakkenhuis (horen).'},
+{y:'wn',q:'De ampulla is een verdikking onderaan elk halfcirkelvormig kanaal.',a:true,ex:'In de ampulla liggen de ampullaorganen.'},
+{y:'wn',q:'Statolieten worden ook evenwichtssteentjes genoemd.',a:true,ex:'Het zijn kalksteentjes op de gelatineuze massa.'},
+{y:'wn',q:'Als je je hoofd stilhoudt, worden de ampullaorganen geprikkeld.',a:false,ex:'Ze worden pas geprikkeld als het hoofd draait.'},
+{y:'wn',q:'Als je versnelt op je skateboard, beweegt je hoofd door de traagheid naar voren.',a:false,ex:'Bij een versnelling beweegt je hoofd naar achteren. Bij een vertraging naar voren.'},
+{y:'wn',q:'Het ovale blaasje registreert vooral verticale verplaatsingen.',a:false,ex:'Ovale blaasje = horizontaal. Ronde blaasje = verticaal.'},
+{y:'wn',q:'Het evenwichtscentrum gebruikt ook informatie van de ogen.',a:true,ex:'De fotoreceptoren in de ogen geven de situering van het lichaam in de omgeving.'},
+{y:'mc',q:'Waar ligt het evenwichtsorgaan?',opts:['in het inwendige oor','in het middenoor','in de hersenen'],a:0,ex:'In het inwendige oor, naast het slakkenhuis.'},
+{y:'mc',q:'Waar liggen de ampullaorganen?',opts:['in de ampulla, onderaan de halfcirkelvormige kanalen','in het ronde blaasje','in het slakkenhuis'],a:0,ex:'Aan de basis van de drie halfcirkelvormige kanalen.'},
+{y:'mc',q:'Waardoor buigen de haartjes in een statolietorgaan om als je stilstaat?',opts:['de zwaartekracht trekt aan de statolieten','de vloeistof in de kanalen beweegt','het trommelvlies trilt'],a:0,ex:'Statolieten worden door de zwaartekracht aangetrokken.'},
+{y:'mc',q:'Een auto remt. Welk deel registreert dat vooral?',opts:['het statolietorgaan in het ovale blaasje','het statolietorgaan in het ronde blaasje','de ampullaorganen'],a:0,ex:'Horizontale vertraging = ovale blaasje.'},
+{y:'mc',q:'Je springt omhoog. Welk deel registreert dat vooral?',opts:['het statolietorgaan in het ronde blaasje','het statolietorgaan in het ovale blaasje','de ampullaorganen'],a:0,ex:'Verticale verplaatsing = ronde blaasje.'},
+{y:'mc',q:'Je knikt "ja". Wat wordt vooral geprikkeld?',opts:['de ampullaorganen','de statolietorganen in het ovale blaasje','het slakkenhuis'],a:0,ex:'Een draaibeweging van het hoofd = ampullaorganen.'},
+{y:'mc',q:'Hoeveel halfcirkelvormige kanalen heeft het evenwichtsorgaan?',opts:['drie','twee','vier'],a:0,ex:'Drie, in drie dimensies.'},
+{y:'mc',q:'Waarmee zijn het ronde en het ovale blaasje gevuld?',opts:['met vocht','met lucht','met statolieten'],a:0,ex:'Met vocht. De statolieten liggen op de gelatineuze massa.'},
+{y:'mc',q:'Wat maken de bijnieren als een koorddanser bang is om te vallen?',opts:['adrenaline','auxine','oorsmeer'],a:0,ex:'Adrenaline, door angst en stress.'},
+{y:'mc',q:'Waarom kan een astronaut misselijk worden als de raket opstijgt?',opts:['er komt een grote druk op zijn statolietorganen','zijn ampullaorganen hebben geen vloeistof','zijn trommelvlies scheurt'],a:0,ex:'Uit de cursus: grote druk op de statolietorganen.'},
+{y:'mc',q:'Hoe voorkomt een ballerina misselijkheid tijdens het ronddraaien?',opts:['ze concentreert zich op een punt','ze sluit haar oren','ze houdt haar adem in'],a:0,ex:'Uit de cursus: ze concentreert zich op een punt.'},
+{y:'mc',q:'Welke receptoren geven informatie over de situering van je lichaam in de omgeving?',opts:['de fotoreceptoren in de ogen','de fonoreceptoren','de chemoreceptoren'],a:0,ex:'De ogen geven een idee van de situering van het lichaam in de omgeving.'},
+{y:'or',q:'Je draait je hoofd. Zet in volgorde.',items:['kanalen draaien mee','vloeistof beweegt later','gelatineuze massa beweegt','haartjes buigen om','impulsen naar de hersenen'],ex:'Door de traagheid blijft de vloeistof even achter.'},
+{y:'or',q:'Zet de schakels in volgorde voor de koorddanser.',items:['verandering van positie','evenwichtsreceptoren','zenuwen en hersenen','spieren','armen bewegen'],ex:'Prikkel → receptor → conductor → effector → reactie.'}
+];
+var LEGUIT4=[
+{q:'Leg het verschil uit tussen de statolietorganen en de ampullaorganen: waar liggen ze en wat registreren ze?',keys:[{l:'statolietorganen: in het ronde en ovale blaasje',a:['blaasje']},{l:'statolietorganen: stand van het hoofd / horizontale of verticale verplaatsing',a:['stand','positie','horizont','vertica','versnel']},{l:'ampullaorganen: in de ampulla / basis van de kanalen',a:['ampulla','kanal','basis']},{l:'ampullaorganen: draaibeweging',a:['draai','rond']}],m:'De statolietorganen liggen in het ronde en het ovale blaasje. Ze geven informatie over de stand van het hoofd en over horizontale of verticale verplaatsingen. De ampullaorganen liggen in de ampulla, aan de basis van de drie halfcirkelvormige kanalen. Ze geven informatie over de draaibeweging van het hoofd.'},
+{q:'Leg uit hoe de statolietorganen werken als je versnelt op je skateboard.',keys:[{l:'ovale blaasje',a:['ovale','ovaal']},{l:'traagheid: hoofd blijft achter',a:['traag','inertie','achter']},{l:'statolieten bewegen trager dan de gelatineuze massa',a:['statoliet']},{l:'massa vervormt, haartjes buigen om',a:['vervorm','buig']},{l:'impulsen naar de hersenen',a:['impuls','hersen','zenuw']}],m:'Een horizontale versnelling wordt geregistreerd in het ovale blaasje. Door de traagheid komt je hoofd later in beweging dan het skateboard en beweegt het naar achteren. De statolieten bewegen nog trager dan de gelatineuze massa. Daardoor vervormt de massa en buigen de haartjes van de haarcellen om. Die geven impulsen via de evenwichtszenuw naar de hersenen.'},
+{q:'Leg uit hoe de ampullaorganen werken als je je hoofd draait.',keys:[{l:'kanalen en ampullaorganen draaien mee',a:['draai','mee']},{l:'vloeistof beweegt later (traagheid)',a:['vloeistof']},{l:'gelatineuze massa beweegt',a:['massa','gelatin']},{l:'haartjes buigen / haarcellen geprikkeld',a:['haar','buig','prikkel']},{l:'impulsen naar de hersenen',a:['impuls','hersen']}],m:'Als je je hoofd draait, draaien de halfcirkelvormige kanalen en de ampullaorganen mee. Door de traagheid beweegt de vloeistof in de kanalen iets later. Daardoor bewegen de gelatineuze massa en de haartjes van de haarcellen mee. De haarcellen worden geprikkeld en sturen impulsen via de zenuwvezels naar de hersenen.'},
+{q:'Leg uit waarom elke draaibeweging van je hoofd kan worden waargenomen.',keys:[{l:'drie halfcirkelvormige kanalen',a:['drie','3']},{l:'in drie dimensies / alle richtingen',a:['dimensie','richting']},{l:'één of alle drie de ampullaorganen',a:['ampulla']}],m:'Er zijn drie halfcirkelvormige kanalen die in drie dimensies liggen. Daardoor wordt elke draaibeweging, in alle richtingen, door één of alle drie de ampullaorganen opgepikt.'},
+{q:'Leg uit wat het evenwichtscentrum doet.',keys:[{l:'verzamelt informatie',a:['verzamel','info']},{l:'fotoreceptoren in de ogen',a:['foto','ogen','oog']},{l:'mechanoreceptoren in de spieren',a:['mechano','spier']},{l:'evenwichtsreceptoren',a:['evenwichtsrec','evenwichtsorg','statoliet','ampulla']},{l:'combineert tot een totaalbeeld',a:['combin','totaal']}],m:'Het evenwichtscentrum in de hersenen verzamelt informatie van de fotoreceptoren in de ogen, de mechanoreceptoren in de spieren en de evenwichtsreceptoren. Het combineert die informatie tot een totaalbeeld van het lichaam, zodat de hersenen gepast kunnen reageren.'},
+{q:'Leg het verschil uit tussen het ronde en ovale blaasje en het ronde en ovale venster.',keys:[{l:'blaasjes: evenwicht',a:['evenwicht']},{l:'blaasjes: statolietorganen, gevuld met vocht',a:['statoliet','vocht']},{l:'vensters: horen / slakkenhuis',a:['horen','slakkenhuis','gehoor']}],m:'Het ronde en het ovale blaasje zijn gevuld met vocht en bevatten de statolietorganen: ze dienen voor het evenwicht. Het ronde en het ovale venster horen bij het slakkenhuis: ze dienen voor het horen.'},
+{q:'Leg met de schakels van de ketting uit hoe een koorddanser zijn evenwicht bewaart.',keys:[{l:'prikkel: verandering van positie (zwaartekracht)',a:['positie','zwaartekracht','verander']},{l:'evenwichtsreceptoren',a:['evenwichtsrec','receptor']},{l:'zenuwen en hersenen (conductor)',a:['zenuw','hersen']},{l:'spieren (effector)',a:['spier']},{l:'beweegt zijn armen',a:['arm']}],m:'De positie van zijn lichaam verandert (zwaartekrachtprikkel). De evenwichtsreceptoren in het inwendige oor registreren dat en sturen impulsen via de zenuwen naar de hersenen (conductoren). De hersenen sturen impulsen naar de spieren (effectoren): hij beweegt zijn armen om zijn evenwicht te bewaren.'},
+{q:'Je staat in een lift die naar boven vertrekt. Leg uit welk orgaan geprikkeld wordt en hoe.',keys:[{l:'statolietorganen',a:['statoliet']},{l:'ronde blaasje',a:['ronde','rond']},{l:'verticale verplaatsing',a:['vertica','stijg','omhoog']},{l:'traagheid: statolieten blijven achter',a:['traag','achter']},{l:'haartjes buigen om',a:['buig','haar']}],m:'Een verticale verplaatsing wordt geregistreerd door de statolietorganen in het ronde blaasje. Door de traagheid blijven de statolieten achter, de gelatineuze massa vervormt en de haartjes van de haarcellen buigen om. Dat geeft impulsen naar de hersenen.'}
+];
+/* ---------- HULPFUNCTIES ---------- */
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function rich(s){return s.split('**').map(function(x,i){return i%2?h('b',{key:i,className:'k'},x):x})}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function stampNow(){var d=new Date();return d.toLocaleDateString('nl-BE')+' '+d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})}
+function toTop(){try{window.scrollTo(0,0)}catch(e){}}
+
+/* ---------- COMPONENTEN ---------- */
+function MC(pr){
+  var order=useMemo(function(){var o=pr.opts.map(function(x,i){return i});return pr.fixed?o:shuffle(o)},[]);
+  var s=useState(null),pick=s[0],setPick=s[1];var done=pick!==null;
+  return h('div',null,pr.extra||null,h('div',{className:'q'},rich(pr.q)),
+    order.map(function(i){return h('button',{key:i,disabled:done,className:'opt'+(done?(i===pr.a?' ok':i===pick?' bad':' off'):''),onClick:function(){setPick(i)}},pr.opts[i])}),
+    done&&h('div',{className:'ex'},h('b',null,pick===pr.a?'Juist. ':'Niet juist. '),rich(pr.ex)),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(pick===pr.a)}},'Verder →'));
+}
+
+function Order(pr){
+  var pool=useMemo(function(){return shuffle(pr.items.map(function(x,i){return i}))},[]);
+  var s1=useState(0),n=s1[0],setN=s1[1];var s2=useState(0),err=s2[0],setErr=s2[1];var s3=useState(null),fl=s3[0],setFl=s3[1];
+  var done=n===pr.items.length;
+  function tap(i){if(i===n){setN(n+1)}else{setErr(err+1);setFl(i);setTimeout(function(){setFl(null)},400)}}
+  return h('div',null,h('div',{className:'q'},rich(pr.q)),
+    pr.items.map(function(t,i){return i>n?null:h('div',{key:i,className:'slot'+(i<n?' fill':'')},pr.labels&&h('span',{className:'lab'},pr.labels[i]),i<n?t:'… stap '+(i+1)+' van '+pr.items.length)}),
+    !done&&h('p',{className:'muted'},pr.labels?'Tik aan wat bij de volgende schakel hoort.':'Tik aan wat als volgende komt.'),
+    !done&&pool.filter(function(i){return i>=n}).map(function(i){return h('button',{key:i,className:'opt'+(fl===i?' bad shake':''),onClick:function(){tap(i)}},pr.items[i])}),
+    done&&h('div',{className:'ex'},h('b',null,err===0?'Foutloos. ':err+(err>1?' fouten. ':' fout. ')),rich(pr.ex||'')),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(err===0)}},'Verder →'));
+}
+
+function Graph(pr){
+  var G={1:{c:'M30 88 L90 88 Q104 74 118 88 L192 88',t:'M30 58 L192 58',lab:[104,104,'geen impuls']},
+         2:{c:'M30 88 L78 88 Q88 -6 98 88 L192 88',t:'M30 58 L192 58',imp:[88,20]},
+         3:{c:'M30 108 C62 108 64 40 98 40 L192 40',t:'M30 66 L192 66',imp:[130,22]},
+         4:{c:'M30 108 C58 108 62 44 92 44 L192 44',t:'M30 90 C80 90 92 28 130 28 L192 28',dash:105,imp:[84,24]}}[pr.g];
+  var kids=[
+    h('line',{key:'ax',x1:30,y1:10,x2:30,y2:118,stroke:'#a7a9be',strokeWidth:1.5}),
+    h('line',{key:'ay',x1:30,y1:118,x2:196,y2:118,stroke:'#a7a9be',strokeWidth:1.5}),
+    h('text',{key:'ti',x:14,y:64,fill:'#a7a9be',fontSize:8,transform:'rotate(-90 14 64)',textAnchor:'middle'},'intensiteit'),
+    h('text',{key:'tt',x:194,y:130,fill:'#a7a9be',fontSize:8,textAnchor:'end'},'tijd (s)'),
+    h('path',{key:'t',d:G.t,stroke:'#e53170',strokeWidth:2,fill:'none'}),
+    h('text',{key:'tl',x:192,y:(pr.g===4?24:(pr.g===3?62:54)),fill:'#e53170',fontSize:8,textAnchor:'end'},'drempelwaarde'),
+    h('path',{key:'c',d:G.c,stroke:'#3da9fc',strokeWidth:2.5,fill:'none'})];
+  if(G.lab)kids.push(h('text',{key:'gl',x:G.lab[0],y:G.lab[1],fill:'#fffffe',fontSize:8,textAnchor:'middle'},G.lab[2]));
+  if(G.imp)kids.push(h('text',{key:'im',x:G.imp[0],y:G.imp[1]-4,fill:'#fffffe',fontSize:8,textAnchor:'middle'},'impuls'),h('line',{key:'il',x1:G.imp[0],y1:G.imp[1]+10,x2:G.imp[0],y2:G.imp[1],stroke:'#fffffe',strokeWidth:1.2}));
+  if(G.dash)kids.push(h('line',{key:'d',x1:G.dash,y1:20,x2:G.dash,y2:118,stroke:'#fffffe',strokeWidth:1,strokeDasharray:'3 3'}),h('text',{key:'dt',x:G.dash+4,y:112,fill:'#fffffe',fontSize:7},'vanaf hier: geen impuls'));
+  return h('div',{className:'card',style:{padding:'8px'}},h('svg',{viewBox:'0 0 200 134',style:{width:'100%',display:'block'}},kids));
+}
+
+function LegUit(pr){
+  var it=pr.it;var s1=useState(''),txt=s1[0],setTxt=s1[1];var s2=useState(null),res=s2[0],setRes=s2[1];
+  function check(){var t=norm(txt);setRes(it.keys.map(function(k){return k.a.some(function(a){return t.indexOf(norm(a))>=0})}))}
+  var f=res?res.filter(Boolean).length:0;
+  return h('div',null,h('p',{className:'muted'},'Schrijf je antwoord in volledige zinnen, zoals op de toets.'),h('div',{className:'q'},it.q),
+    h('textarea',{value:txt,disabled:!!res,onChange:function(e){setTxt(e.target.value)},placeholder:'Typ hier je uitleg…'}),
+    !res&&h('button',{className:'btn',disabled:txt.trim().length<20,onClick:check},txt.trim().length<20?'Schrijf minstens één zin':'Controleer'),
+    res&&h('div',{className:'card'},h('b',null,f+' van '+it.keys.length+' kernideeën gevonden'),
+      it.keys.map(function(k,i){return h('div',{key:i,className:'kw'},(res[i]?'✅ ':'❌ ')+k.l)})),
+    res&&h('div',{className:'ex'},h('b',null,'Modelantwoord: '),it.m),
+    res&&h('p',{className:'muted'},'De controle zoekt naar sleutelwoorden. Vergelijk ook zelf met het modelantwoord.'),
+    res&&h('button',{className:'btn',onClick:function(){pr.onDone(f,it.keys.length)}},'Verder →'));
+}
+
+function Result(pr){
+  var s=useState(stampNow),stamp=s[0];var s2=useState(''),msg=s2[0],setMsg=s2[1];
+  var min=Math.max(1,Math.round((pr.ms!=null?pr.ms:Date.now()-pr.start)/60000));
+  var text='Biologie · '+pr.rit+'\nScore: '+pr.score+'\n'+pr.lines.join('\n')+'\nPoging '+pr.attempt+' · '+stamp+' · '+min+' min';
+  useEffect(function(){store.set(pr.skey,{score:pr.score,stamp:stamp})},[]);
+  function share(){
+    if(navigator.share){navigator.share({text:text}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){setMsg('Gekopieerd: plak het in een bericht.')},function(){setMsg('Kopiëren lukt niet: maak een screenshot.')})}
+    else setMsg('Maak een screenshot van deze kaart.');
+  }
+  return h('div',null,h('div',{className:'res'},
+      h('div',{className:'muted'},'Biologie · alle thema\'s'),h('div',{style:{fontWeight:800,fontSize:'18px'}},pr.rit),
+      h('div',{className:'score'},pr.score),
+      pr.lines.map(function(l,i){return h('div',{key:i,className:'line'},l)}),
+      h('div',{className:'muted',style:{marginTop:'12px'}},'Poging '+pr.attempt+' · '+stamp+' · '+min+' min')),
+    h('button',{className:'btn',onClick:share},'📤 Stuur resultaat naar papa'),msg&&h('p',{className:'muted'},msg),
+    pr.extra||null,
+    h('button',{className:'btn ghost',onClick:pr.onExit},'Terug'));
+}
+
+function useAttempt(k){var s=useState(function(){var n=store.get(k,0)+1;store.set(k,n);return n});return s[0]}
+
+var TH=[null,{c:'#2cb67d',t:'Van prikkel tot reactie',P:POOL1,L:LEGUIT1},{c:'#7f5af0',t:'Lichtprikkels en zien',P:POOL2,L:LEGUIT2},{c:'#ff8906',t:'Geluidsprikkels en horen',P:POOL3,L:LEGUIT3},{c:'#3da9fc',t:'Zwaartekrachtprikkels en evenwicht',P:POOL4,L:LEGUIT4}];
+
+function build(sel){
+  var n=sel.length,closed=[],per=Math.floor(18/n),extra=18-per*n;
+  shuffle(sel).forEach(function(t,k){var take=per+(k<extra?1:0);closed=closed.concat(shuffle(TH[t].P).slice(0,take).map(function(q){return Object.assign({th:t},q)}))});
+  var open=[];var ts=shuffle(sel);for(var k=0;k<2;k++){var t=ts[k%ts.length];var pool=shuffle(TH[t].L);var q=pool.find(function(x){return !open.some(function(o){return o.q===x.q})});open.push(Object.assign({th:t,y:'open'},q))}
+  return shuffle(closed).concat(open);
+}
+function Badge(pr){var t=TH[pr.th];return h('span',{style:{display:'inline-block',background:t.c,color:'#0f0e17',fontWeight:800,fontSize:'12px',borderRadius:'8px',padding:'3px 8px',marginBottom:'6px'}},'Thema '+pr.th+' · '+t.t)}
+
+function Toets(pr){
+  var s0=useState(function(){return build(pr.sel)}),qs=s0[0];
+  var s1=useState(0),i=s1[0],setI=s1[1];var s2=useState([]),pts=s2[0],setPts=s2[1];var s3=useState([]),wrong=s3[0],setWrong=s3[1];
+  var s5=useState(Date.now),start=s5[0];var attempt=useAttempt('bio-mix-attempts');
+  function next(p,q){setPts(pts.concat([p]));if(p<1)setWrong(wrong.concat([q]));setI(i+1);toTop()}
+  if(i>=qs.length){
+    var total=Math.round(pts.reduce(function(a,b){return a+b},0)*2)/2;
+    var per={};qs.forEach(function(q,k){var o=per[q.th]||(per[q.th]=[0,0]);o[0]+=pts[k];o[1]+=1});
+    var lines=Object.keys(per).sort().map(function(t){return 'Thema '+t+': '+(Math.round(per[t][0]*2)/2)+'/'+per[t][1]});
+    var review=h('div',{className:'card'},h('b',null,wrong.length?'Herbekijk deze vragen':'Alles juist!'),
+      wrong.map(function(q,k){var ans=q.y==='wn'?(q.a?'Waar':'Niet waar'):q.y==='or'?q.items.join(' → '):q.y==='open'?q.m:q.opts[q.a];
+        return h('div',{key:k,style:{borderTop:'1px solid #2e2d45',padding:'10px 0',fontSize:'15px',lineHeight:1.45}},h(Badge,{th:q.th}),h('div',null,q.q),h('div',{style:{color:TH[q.th].c}},'→ '+ans))}),
+      wrong.length?h('p',{className:'muted'},'Tip: herhaal het thema met de meeste fouten via Rit 1 (alle stappen zijn vrij na één volledige rit).'):null);
+    return h(Result,{rit:'Mix-toets · Thema '+pr.sel.join(', '),score:total+'/'+qs.length,lines:lines,start:start,attempt:attempt,skey:'bio-tmix-rit2-last',extra:review,onExit:pr.onExit});
+  }
+  var q=qs[i];var body;
+  function d(ok){next(ok?1:0,q)}
+  if(q.y==='wn')body=h(MC,{q:q.q,opts:['Waar','Niet waar'],a:q.a?0:1,ex:q.ex,fixed:true,extra:h('p',{className:'muted'},'Waar of niet waar?'),onDone:d});
+  else if(q.y==='mc')body=h(MC,{q:q.q,opts:q.opts,a:q.a,ex:q.ex,onDone:d});
+  else if(q.y==='gr')body=h(MC,{q:q.q,opts:q.opts,a:q.a,ex:q.ex,fixed:true,extra:h(Graph,{g:q.g}),onDone:d});
+  else if(q.y==='or')body=h(Order,{q:q.q,items:q.items,ex:q.ex,onDone:d});
+  else body=h(LegUit,{it:q,onDone:function(f,t){next(f/t>=0.99?1:f/t>=0.5?0.5:0,q)}});
+  return h('div',null,h('div',{className:'bar'},h('i',{style:{width:(i/qs.length*100)+'%'}})),
+    h('p',{className:'muted'},'Vraag '+(i+1)+'/'+qs.length),h(Badge,{th:q.th}),h('div',{key:i},body));
+}
+
+function Home(pr){
+  var s=useState([1,2,3,4]),sel=s[0],setSel=s[1];var last=store.get('bio-tmix-rit2-last',null);
+  function tog(t){setSel(sel.indexOf(t)>=0?(sel.length>1?sel.filter(function(x){return x!==t}):sel):sel.concat([t]).sort())}
+  return h('div',null,h('a',{className:'back',href:'index.html'},'← Alle thema\'s'),
+    h('div',{className:'muted',style:{marginTop:'14px',fontWeight:700,color:'#e53170'}},'BIOLOGIE · ALLE THEMA\'S'),
+    h('h1',null,'Mix-toets'),
+    h('p',{className:'muted'},'20 vragen door elkaar uit de gekozen thema\'s, waarvan 2 leg-uit-vragen. ±15 min. Voor de laatste herhaling, als je de vier thema\'s al gedaan hebt.'),
+    h('div',{className:'card'},h('div',{className:'muted',style:{marginBottom:'6px'}},'Welke thema\'s? (tik om aan of uit te zetten)'),
+      [1,2,3,4].map(function(t){var on=sel.indexOf(t)>=0;return h('button',{key:t,className:'opt',style:{borderColor:on?TH[t].c:'#2e2d45',background:on?'#24233a':'#15141f',color:on?'#fffffe':'#5f5e75'},onClick:function(){tog(t)}},(on?'✓ ':'○ ')+'Thema '+t+' · '+TH[t].t)})),
+    h('button',{className:'btn big',onClick:function(){pr.go(sel)}},'Start de mix-toets',h('small',null,'Thema '+sel.join(', '))),
+    last&&h('div',{className:'card muted'},'Laatste mix-toets: '+last.score+' · '+last.stamp));
+}
+
+function App(){
+  var s=useState(null),sel=s[0],setSel=s[1];
+  function go(x){setSel(x);toTop()}
+  return h('div',{className:'wrap'},sel&&h('button',{className:'back',style:{background:'none',border:0,padding:0,fontFamily:'inherit',cursor:'pointer',color:'#a7a9be',fontSize:'14px'},onClick:function(){go(null)}},'← Stoppen'),
+    sel?h(Toets,{sel:sel,onExit:function(){go(null)}}):h(Home,{go:go}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+
+</script>
+</body>
+</html>
