@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biologie · 3e jaar · Prikkels en zintuigen</title>
+<style>
+body{margin:0;background:#0f0e17;color:#fffffe;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:22px 14px 60px}
+h1{font-size:28px;margin:0 0 4px}
+.sub{color:#a7a9be;margin:0 0 18px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 22px;font-size:13px;color:#a7a9be}
+.chain span{background:#1b1a2a;border-radius:8px;padding:6px 9px;color:#fffffe;font-weight:600}
+.tile{display:block;text-decoration:none;color:#fffffe;background:#1b1a2a;border-radius:18px;padding:18px;margin:0 0 14px;border-left:8px solid var(--c);position:relative}
+.tile .nr{font-size:13px;font-weight:800;color:var(--c);letter-spacing:.06em;text-transform:uppercase}
+.tile h2{margin:4px 0 6px;font-size:21px}
+.tile p{margin:0;color:#a7a9be;font-size:15px;line-height:1.4}
+.tile .res{margin-top:10px;font-size:13px;color:#fffffe;background:#24233a;border-radius:8px;padding:6px 9px;display:inline-block}
+.tile.soon{opacity:.45;pointer-events:none}
+.tile .badge{position:absolute;top:16px;right:16px;font-size:12px;font-weight:700;background:#24233a;color:#a7a9be;border-radius:20px;padding:4px 10px}
+.tile.go .badge{background:var(--c);color:#0f0e17}
+.how{background:#1b1a2a;border-radius:16px;padding:16px;margin-top:24px;line-height:1.5;font-size:15px}
+.how b{color:#2cb67d}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Biologie</h1>
+  <p class="sub">3e jaar · Prikkels en zintuigen · examen december</p>
+  <div class="chain"><span>prikkel</span>→<span>receptor</span>→<span>conductor</span>→<span>effector</span>→<span>reactie</span></div>
+  <div id="tiles"></div>
+  <div class="how">
+    <b>Zo werk je</b><br>
+    Elk thema heeft twee ritten. <b>Rit 1</b> = leren (±25 min). <b>Rit 2</b> = toets (±15 min).
+    Doe ze op een ander moment, bv. heen en terug op de tram.
+    Op het einde krijg je een resultaatkaart: stuur die door.
+  </div>
+</div>
+<script>
+var THEMES=[
+ {nr:1,file:'thema1.html',c:'#2cb67d',t:'Van prikkel tot reactie',d:'Van cel tot organisme, homeostase, receptoren, drempelwaarde en gewenning, reacties bij planten.',ready:true},
+ {nr:2,file:'thema2.html',c:'#7f5af0',t:'Lichtprikkels en zien',d:'Het oog: bouw, werking, accommodatie, stereoscopisch zien.',ready:false},
+ {nr:3,file:'thema3.html',c:'#ff8906',t:'Geluidsprikkels en horen',d:'Het oor: uitwendig oor, middenoor, slakkenhuis, orgaan van Corti, stereofonisch horen.',ready:false},
+ {nr:4,file:'thema4.html',c:'#3da9fc',t:'Zwaartekrachtprikkels en evenwicht',d:'Het evenwichtsorgaan: statolietorganen, ampullaorganen, evenwichtscentrum.',ready:false},
+ {nr:'mix',file:'mix.html',c:'#e53170',t:'Mix-toets',d:'Vragen uit de vier thema\'s door elkaar. Voor de laatste herhaling.',ready:false}
+];
+function get(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+var html='';
+THEMES.forEach(function(t){
+  var r1=get('bio-t'+t.nr+'-rit1-last'),r2=get('bio-t'+t.nr+'-rit2-last'),res='';
+  if(r1||r2){res='<div class="res">'+(r1?'Rit 1 ✓ '+r1.stamp:'')+(r1&&r2?' · ':'')+(r2?'Toets '+r2.score+' ('+r2.stamp+')':'')+'</div>';}
+  html+='<a class="tile '+(t.ready?'go':'soon')+'" style="--c:'+t.c+'" href="'+(t.ready?t.file:'#')+'">'+
+    '<span class="badge">'+(t.ready?'Start →':'Binnenkort')+'</span>'+
+    '<div class="nr">'+(t.nr==='mix'?'Alle thema\'s':'Thema '+t.nr)+'</div><h2>'+t.t+'</h2><p>'+t.d+'</p>'+res+'</a>';
+});
+document.getElementById('tiles').innerHTML=html;
+</script>
+</body>
+</html>

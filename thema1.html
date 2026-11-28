@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thema 1 · Van prikkel tot reactie</title>
+<style>
+:root{--c:#2cb67d}
+body{margin:0;background:#0f0e17;color:#fffffe;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 70px}
+h1{font-size:25px;margin:6px 0 4px}h2{font-size:21px;margin:8px 0 14px;color:var(--c)}
+.muted{color:#a7a9be;font-size:14px;line-height:1.45}
+a.back{color:#a7a9be;text-decoration:none;font-size:14px}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:800;color:#0f0e17;background:var(--c);margin:12px 0;cursor:pointer;font-family:inherit}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:#24233a;color:#fffffe}
+.big{text-align:left;padding:18px}.big small{display:block;font-weight:500;font-size:14px;margin-top:4px;opacity:.85}
+.card{background:#1b1a2a;border-radius:16px;padding:16px;margin:12px 0}
+.p{line-height:1.6;font-size:17px;margin:0 0 14px;transition:opacity .3s,filter .3s}
+.p.read{opacity:.55}.p.dim{opacity:.15;filter:blur(3px)}
+b.k{color:var(--c)}
+.q{font-size:18px;font-weight:700;line-height:1.45;margin:4px 0 12px}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border:2px solid #2e2d45;border-radius:12px;background:#24233a;color:#fffffe;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+.opt.ok{background:#2cb67d;border-color:#2cb67d;color:#0f0e17}
+.opt.bad{background:#e53170;border-color:#e53170}
+.opt.off{opacity:.4}
+.ex{background:#24233a;border-left:4px solid var(--c);padding:12px;border-radius:10px;margin-top:12px;line-height:1.5;font-size:15px}
+.tabs{display:flex;gap:5px;margin:10px 0 6px}
+.tab{flex:1;padding:8px 2px;border-radius:9px;background:#1b1a2a;font-size:11.5px;font-weight:700;border:0;color:#5f5e75;font-family:inherit}
+.tab.on{background:var(--c);color:#0f0e17}.tab.done{color:#fffffe;background:#24233a}
+.bar{height:6px;background:#24233a;border-radius:3px;margin:6px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);transition:width .3s}
+.slot{padding:11px 12px;margin:6px 0;border-radius:10px;border:2px dashed #2e2d45;color:#5f5e75;font-size:15px}
+.slot.fill{border:2px solid var(--c);color:#fffffe;background:#1f2e2a}
+.lab{display:inline-block;min-width:96px;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--c);letter-spacing:.04em}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.row{display:flex;gap:8px}.row .btn{margin:6px 0}
+textarea{width:100%;box-sizing:border-box;min-height:120px;border-radius:12px;padding:12px;font-size:16px;background:#0f0e17;color:#fffffe;border:2px solid #2e2d45;font-family:inherit}
+.kw{padding:6px 0;font-size:15px}
+.res{background:linear-gradient(160deg,#1f2e2a,#1b1a2a);border:2px solid var(--c);border-radius:20px;padding:20px;text-align:center}
+.res .score{font-size:46px;font-weight:900;color:var(--c);margin:6px 0}
+.res .line{font-size:15px;margin:4px 0}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+var h=React.createElement,useState=React.useState,useEffect=React.useEffect,useMemo=React.useMemo;
+var T={nr:1,title:'Van prikkel tot reactie'};
+var ROLES=['prikkel','receptor','conductor','effector','reactie'];
+
+/* ---------- LEESKAARTEN (alleen inhoud uit de cursus, p. 12-27) ---------- */
+var CARDS=[
+{t:'1. Van cel tot organisme',p:[
+'De kleinste levende bouwsteen van een organisme is een **cel**. Cellen met dezelfde vorm, kleur en functie vormen samen een **weefsel**.',
+'Twee of meer soorten weefsels vormen een **orgaan**. Organen die samenwerken voor dezelfde functie vormen een **stelsel**. Alle stelsels samen vormen het **organisme**.',
+'Voorbeeld bij de mens: de maag is een orgaan dat onder meer uit klierweefsel en spierweefsel bestaat. Maag, lever en darmen vormen samen het spijsverteringsstelsel.',
+'Planten zijn op dezelfde manier opgebouwd. Parenchymcellen (grote vacuole, dunne celwand, bladgroenkorrels) vormen het **parenchymweefsel**: opslag van voedingsstoffen en water, en plaats van de fotosynthese. Samen met andere weefsels vormt het organen zoals het blad, de stengel en de wortel.'],
+c:{q:'Wat is de juiste volgorde van klein naar groot?',opts:['cel – weefsel – orgaan – stelsel – organisme','cel – weefsel – stelsel – orgaan – organisme','weefsel – cel – orgaan – stelsel – organisme'],a:0,ex:'Een orgaan bestaat uit weefsels, en een stelsel uit samenwerkende organen. Het orgaan komt dus vóór het stelsel.'}},
+{t:'2. Homeostase',p:[
+'Organismen hebben er alle belang bij dat hun cellen, weefsels, organen en stelsels optimaal werken. Zo hebben ze meer overlevings- en voortplantingskansen.',
+'Veranderingen in de omgeving kunnen die kansen sterk verkleinen. Denk aan een droge zomer of een virus.',
+'Elk organisme probeert zijn **inwendige chemische en fysische processen** zo goed mogelijk in stand te houden. Grassprieten vouwen samen om verdamping te beperken. Witte bloedcellen vallen binnendringende virussen aan.',
+'Het proces waarbij organismen hun **inwendig milieu in evenwicht** houden, ondanks veranderingen in de omgeving, heet **homeostase**.'],
+c:{q:'Homeostase is…',opts:['het proces waarbij een organisme zijn inwendig milieu in evenwicht houdt','de reactie van een plant op licht','het geheel van alle stelsels van een organisme'],a:0,ex:'Homeostase = inwendig milieu in evenwicht houden, ondanks veranderingen in de omgeving.'}},
+{t:'3. Prikkels',p:[
+'Veranderingen in of rond een organisme die een reactie kunnen uitlokken, zijn **prikkels**.',
+'**Inwendige prikkels** ontstaan in het lichaam, zoals honger en dorst. **Uitwendige prikkels** komen uit de omgeving, zoals het geluid van de wekker of het licht in je kamer.',
+'**Chemische prikkels** ontstaan door geur- en smaakstoffen, zoals de geur van chocomelk. **Fysische prikkels** ontstaan door veranderingen in druk, temperatuur of licht, of door geluid.'],
+c:{q:'De warmte van hete chocomelk op je tong is een…',opts:['uitwendige, fysische prikkel','inwendige, chemische prikkel','uitwendige, chemische prikkel'],a:0,ex:'Warmte is een temperatuurverandering, dus fysisch. Ze komt van buiten je lichaam, dus uitwendig.'}},
+{t:'4. Receptoren',p:[
+'**Receptoren** (zintuigcellen) liggen in de zintuigorganen en registreren prikkels. Voor elke soort prikkel is er een specifieke receptor.',
+'**Fotoreceptoren**: licht (in het oog). **Fonoreceptoren**: geluid (in het oor). **Evenwichtsreceptoren**: evenwicht (ook in het oor).',
+'**Mechanoreceptoren**: drukverschillen (in de huid, de tong en inwendige organen, bv. een volle blaas). **Thermoreceptoren**: temperatuurverschillen (in de huid en de tong).',
+'**Chemoreceptoren**: smaak en geur (in de tong en de neus). Ook inwendig liggen er chemoreceptoren: ze registreren bv. veranderingen in de samenstelling van het bloed.'],
+c:{q:'Welke receptoren laten je een volle blaas voelen?',opts:['mechanoreceptoren','chemoreceptoren','thermoreceptoren'],a:0,ex:'Een volle blaas geeft drukverschillen. Druk wordt geregistreerd door mechanoreceptoren.'}},
+{t:'5. Conductoren',p:[
+'Geprikkelde receptoren zetten de prikkel om in **signalen** of **impulsen**. Hoe intenser de prikkel, hoe meer impulsen per seconde.',
+'Receptoren in huid, tong en neus sturen hun impulsen via **zenuwvezels** naar de hersenen. Foto-, fono- en evenwichtsprikkels bereiken de hersenen op dezelfde manier.',
+'De hersenen verwerken de informatie en sturen ze verder. Het **zenuwstelsel** is een **snel** systeem waarbij zenuwen de impulsen verder sturen.',
+'Het **hormonaal stelsel** is een **trager** systeem. Beide stelsels geven informatie door in het organisme: het zijn de **conductoren** (geleiders).'],
+c:{q:'Wat is het verschil tussen de twee conductoren?',opts:['het zenuwstelsel is snel, het hormonaal stelsel is trager','het hormonaal stelsel is snel, het zenuwstelsel is trager','het zenuwstelsel werkt alleen bij planten'],a:0,ex:'Zenuwen sturen impulsen snel door. Hormonen werken trager.'}},
+{t:'6. Effectoren en reacties',p:[
+'Via de conductoren komt de informatie bij de **spieren** of de **klieren**: de **effectoren**. Dan pas reageert het lichaam: het beweegt, of er is klierafscheiding.',
+'Effectoren reageren soms snel, soms traag, en vaak zonder dat je het merkt. Ze helpen mee aan homeostase. Inwendige chemoreceptoren registreren bv. een verandering in je bloed; je hersenen laten dan je hart sneller kloppen, zodat alle organen genoeg zuurstofgas krijgen.',
+'Als je het koud hebt, sturen thermoreceptoren impulsen naar de hersenen. Die activeren je spieren: je **bibbert**. Bij het samentrekken komt warmte vrij, zo blijft je lichaamstemperatuur op peil.',
+'Ook hormonen spelen een rol. De **bijnieren** maken **adrenaline**: hogere bloeddruk, snellere hartslag, betere doorbloeding van de spieren en grotere pupillen. Zo maakt het lichaam zich klaar om te vechten of te vluchten.'],
+c:{q:'Wat zijn de effectoren bij dieren?',opts:['spieren en klieren','zenuwen en hersenen','receptoren'],a:0,ex:'Spieren zorgen voor beweging, klieren voor klierafscheiding. Zenuwen en hersenen zijn conductoren.'}},
+{t:'7. Focus: receptoren bij andere dieren',p:[
+'Sommige dieren hebben receptoren die de mens niet heeft, of die bij de mens veel minder sterk ontwikkeld zijn.',
+'**Elektroreceptie**: dieren registreren elektrische velden. Vooral waterdieren hebben elektroreceptoren, omdat water elektriciteit goed geleidt. Ook bij sommige salamanders, de mierenegel en het vogelbekdier.',
+'**Passieve** elektroreceptie: het dier registreert alleen de zwakke elektrische velden van prooidieren, zelfs als die verstopt zitten in het zand. **Actieve** elektroreceptie: het dier wekt zelf een elektrisch veld op; storingen in dat veld verraden andere organismen. Soms worden prooien zo verdoofd of vijanden afgeschrikt.',
+'**Magnetoreceptie**: duiven, bijen, sommige salamanders, schildpadden, haaien en dolfijnen bepalen hun richting met receptoren die veranderingen in het magnetisch veld detecteren.'],
+c:{q:'Een vis wekt zelf een elektrisch veld op om prooien te vinden. Dat is…',opts:['actieve elektroreceptie','passieve elektroreceptie','magnetoreceptie'],a:0,ex:'Zelf een elektrisch veld opwekken = actief. Alleen velden van anderen registreren = passief.'}},
+{t:'8. Drempelwaarde en overprikkeling',p:[
+'De **intensiteit** (sterkte) van een prikkel bepaalt of de receptor ze kan waarnemen. De minimale intensiteit om geregistreerd te worden, is de **drempelwaarde**.',
+'Daarom merk je een klein temperatuurverschil soms niet. De drempelwaarde kan ook dalen: als je bang bent, ben je gevoeliger voor geluiden.',
+'Is de intensiteit heel groot, dan ervaar je **pijn** (een lichtflits, hete thee, een stevige handdruk). Je lichaam beschermt zich: je knijpt je ogen dicht, je trekt je hand terug.',
+'Te veel prikkels tegelijk is ook niet efficiënt: **overprikkeling**. Eerste bescherming: **gewenning**. Bij een prikkel die blijft (een geur in het labo) worden na een tijdje geen impulsen meer gegeven. Pas als de prikkel sterker wordt, weer wel.',
+'Tweede bescherming: de **prikkelfilter** van de hersenen filtert minder belangrijke prikkels weg, zoals het verkeer buiten tijdens de les. De sirene van een ambulance wordt wel doorgelaten.'],
+c:{q:'Een receptor met een lage drempelwaarde is…',opts:['heel gevoelig','weinig gevoelig','niet meer actief'],a:0,ex:'Lage drempel = een zwakke prikkel is al genoeg om een impuls te geven. Dus: heel gevoelig.'}},
+{t:'9. Planten: prikkels en receptoren',p:[
+'Ook planten ontvangen prikkels: **licht** (nodig voor fotosynthese, geeft info over standplaats en groeirichting), **temperatuur** (dag/nacht, seizoenen, winterrust), **zwaartekracht** (wortels naar beneden, stengels omhoog) en **inwendige veranderingen** (watertekort veroorzaakt bladverlies).',
+'Planten hebben geen zintuigcellen. Voor het registreren van prikkels hebben ze specifieke **receptormoleculen** in hun cellen.',
+'**Fotoreceptoren** zijn lichtgevoelige moleculen zoals **bladgroen** of **chlorofyl**, het meest in het blad. Welke moleculen temperatuurverschillen registreren, is nog niet helemaal duidelijk; fotoreceptoren kunnen ook als thermoreceptoren werken.',
+'In cellen van de worteltop liggen **amyloplasten** en **statolieten**: zij nemen de zwaartekracht waar. Grote amyloplasten die extra veel zetmeel opslaan, noemen we statolieten.'],
+c:{q:'Wat registreert de zwaartekracht bij planten?',opts:['amyloplasten en statolieten','bladgroen (chlorofyl)','auxine'],a:0,ex:'Amyloplasten en statolieten in de worteltop zijn de zwaartekrachtreceptoren. Chlorofyl is een fotoreceptor, auxine een hormoon (conductor).'}},
+{t:'10. Planten: conductoren en reacties',p:[
+'De reactie gebeurt meestal niet op de plaats waar de prikkel wordt waargenomen. De informatie wordt doorgegeven via **hormonen** zoals **auxine** en **ethyleen**. Auxine beïnvloedt de groeirichting, ethyleen stimuleert het rijpen van vruchten.',
+'Planten reageren trager dan dieren: de hormonen moeten eerst aangemaakt, getransporteerd en geïnterpreteerd worden. De reactie is meestal een beweging (groeirichting, bloemen die openen) of fruitrijping en bladval. De effector is de **cel**.',
+'Een **tropie** is een langzame, **permanente** reactie die moeilijk of niet omkeerbaar is. Een **nastie** is een snelle, **tijdelijke** en omkeerbare beweging.',
+'**Fototropie**: auxine verplaatst zich naar de **schaduwkant** van de stengel. Daar worden de cellen langer (**celstrekking**), zodat de stengel naar het licht buigt.',
+'**Gravitropie**: een omgevallen plant groeit terug omhoog, onder invloed van auxine en de statolieten. Wortels groeien mee met de zwaartekracht, stengels ertegen in.',
+'**Thermonastie**: bloemen gaan open bij warmte en sluiten bij kou. **Fotonastie**: bladeren of bloemen draaien mee met het licht, zoals zonnebloemen.'],
+c:{q:'Een bloem gaat open als het warm wordt en sluit als het koud wordt. Dat is…',opts:['thermonastie','fototropie','gravitropie'],a:0,ex:'Snel, tijdelijk en omkeerbaar = nastie. De prikkel is temperatuur = thermo.'}}
+];
+
+/* ---------- KETTING ---------- */
+var KETTING=[
+{q:'Je drinkt hete chocomelk.',items:['warmte van de chocomelk','thermoreceptoren in de tong','zenuwen en hersenen','spieren','beweging: je trekt je terug van de hete tas'],ex:'Warmte is een fysische prikkel, geregistreerd door thermoreceptoren in de tong.'},
+{q:'Je staat buiten in de kou.',items:['koude lucht','thermoreceptoren in de huid','zenuwen en hersenen','spieren','bibberen: er komt warmte vrij'],ex:'Het bibberen helpt de lichaamstemperatuur op peil te houden: homeostase.'},
+{q:'Een hond ruikt voedsel.',items:['geur van het voedsel','chemoreceptoren in de neus','zenuwstelsel','speekselklieren','speekselafscheiding'],ex:'Hier is de effector een klier, geen spier. De reactie is dus klierafscheiding.'},
+{q:'\'s Morgens gaat je wekker af.',items:['geluid van de wekker','fonoreceptoren in het oor','zenuwen en hersenen','spieren','beweging: je zet de wekker af'],ex:'Geluid is een uitwendige, fysische prikkel.'},
+{q:'Een plant staat bij het raam.',items:['licht dat van één kant komt','fotoreceptoren (bladgroen)','het hormoon auxine','cellen aan de schaduwkant','fototropie: de stengel buigt naar het licht'],ex:'Bij planten is de conductor een hormoon en de effector de cel (celstrekking).'},
+{q:'Een plant in een pot is omgevallen.',items:['zwaartekracht','statolieten','het hormoon auxine','cellen (celstrekking)','gravitropie: de stengel groeit terug omhoog'],ex:'Statolieten registreren de zwaartekracht, auxine stuurt de groei.'}
+];
+
+/* ---------- DIER OF PLANT ---------- */
+var SORT=[
+{t:'fotoreceptoren',a:'beide',ex:'Dieren: in het oog. Planten: bladgroen/chlorofyl.'},
+{t:'thermoreceptoren',a:'beide',ex:'Dieren: in huid en tong. Planten: hebben ook thermoreceptoren (fotoreceptoren kunnen die rol spelen).'},
+{t:'chemoreceptoren',a:'dier',ex:'In tong, neus en inwendig. Niet in de synthese bij planten.'},
+{t:'fonoreceptoren',a:'dier',ex:'In het oor.'},
+{t:'amyloplasten en statolieten',a:'plant',ex:'In de worteltop: ze registreren de zwaartekracht.'},
+{t:'zenuwstelsel als conductor',a:'dier',ex:'Planten hebben geen zenuwen.'},
+{t:'hormonen als conductor',a:'beide',ex:'Dieren: hormonaal stelsel (bv. adrenaline). Planten: auxine en ethyleen.'},
+{t:'spieren en klieren als effector',a:'dier',ex:'Bij planten is de effector de cel.'},
+{t:'de cel als effector',a:'plant',ex:'Bv. celstrekking bij fototropie.'},
+{t:'tropie en nastie',a:'plant',ex:'Dat zijn de reacties van planten.'},
+{t:'beweging en klierafscheiding',a:'dier',ex:'Dat zijn de reacties van dieren.'},
+{t:'zintuigcellen',a:'dier',ex:'Planten hebben geen zintuigcellen, wel receptormoleculen.'},
+{t:'inwendige of uitwendige, chemische of fysische prikkels',a:'beide',ex:'Dat geldt voor dieren en planten.'}
+];
+
+/* ---------- GRAFIEKEN ---------- */
+var GRAPHS=[
+{g:1,q:'De intensiteit van de prikkel stijgt een beetje. Ontstaat er een impuls?',opts:['Nee','Ja'],a:0,ex:'De intensiteit blijft onder de drempelwaarde: de prikkel wordt niet geregistreerd.'},
+{g:2,q:'Ontstaat er hier een impuls?',opts:['Ja','Nee'],a:0,ex:'De intensiteit gaat boven de drempelwaarde: de receptor geeft een impuls.'},
+{g:3,q:'Wat stelt de blauwe lijn voor?',opts:['de intensiteit van de prikkel','de drempelwaarde','het aantal impulsen'],a:0,ex:'De blauwe lijn = intensiteit van de prikkel. Zodra ze boven de rode lijn (drempelwaarde) komt, ontstaat er een impuls.'},
+{g:4,q:'De prikkel blijft even sterk, maar de drempelwaarde stijgt. Wat gebeurt er vanaf de stippellijn?',opts:['geen impuls meer: gewenning','meer impulsen: overprikkeling','pijn'],a:0,ex:'De drempelwaarde komt boven de intensiteit. Er worden geen impulsen meer gegeven: gewenning.'}
+];
+
+/* ---------- LEG UIT (open vragen, controle op kernideeën) ---------- */
+var LEGUIT=[
+{q:'Leg uit wat homeostase is.',keys:[{l:'evenwicht',a:['evenwicht']},{l:'inwendig milieu',a:['inwendig','binnen','milieu']},{l:'ondanks veranderingen in de omgeving',a:['verander','omgeving','buiten']}],m:'Homeostase is het proces waarbij een organisme zijn inwendig milieu in evenwicht houdt, ondanks veranderingen in de omgeving.'},
+{q:'Leg het verschil uit tussen het zenuwstelsel en het hormonaal stelsel als conductor.',keys:[{l:'zenuwstelsel = snel',a:['snel']},{l:'hormonaal stelsel = trager',a:['traag','trager','langzaam']},{l:'zenuwen / impulsen',a:['zenuw','impuls']},{l:'hormonen',a:['hormo']}],m:'Allebei geven ze informatie door (conductoren). Het zenuwstelsel is snel: zenuwen sturen impulsen verder. Het hormonaal stelsel werkt met hormonen en is trager.'},
+{q:'Leg uit hoe een plant naar het licht toe groeit (fototropie).',keys:[{l:'auxine',a:['auxine']},{l:'naar de schaduwkant',a:['schaduw','minder licht','donker','andere kant']},{l:'cellen worden langer (celstrekking)',a:['langer','strek','groei']},{l:'stengel buigt naar het licht',a:['buig','naar het licht','richting']}],m:'Het hormoon auxine verplaatst zich naar de schaduwkant van de stengel. Daar worden de cellen langer (celstrekking). Daardoor buigt de stengel naar het licht.'},
+{q:'Leg uit wat gewenning is.',keys:[{l:'de prikkel blijft (even sterk)',a:['blijft','zelfde','constant','lang']},{l:'drempelwaarde stijgt',a:['drempel']},{l:'geen impulsen meer',a:['geen impuls','niet meer','geen signa']}],m:'Bij een prikkel die blijft, stijgt de drempelwaarde. Na een tijdje geeft de receptor geen impulsen meer. Pas als de prikkel sterker wordt, weer wel. Zo beschermt het lichaam zich tegen overprikkeling.'},
+{q:'Leg uit wat de drempelwaarde van een prikkel is.',keys:[{l:'minimale / kleinste',a:['minim','kleinst','minst','laagst']},{l:'intensiteit / sterkte',a:['intensiteit','sterkte','sterk']},{l:'geregistreerd door de receptor',a:['registr','receptor','impuls','waarne']}],m:'De drempelwaarde is de minimale intensiteit die een prikkel moet hebben om door een receptor geregistreerd te worden.'},
+{q:'Leg uit hoe je lichaam reageert als je het koud hebt. Gebruik de schakels van de ketting.',keys:[{l:'thermoreceptoren in de huid',a:['thermo']},{l:'zenuwen / hersenen',a:['zenuw','hersen']},{l:'spieren',a:['spier']},{l:'bibberen',a:['bibber','tril']},{l:'warmte / temperatuur op peil',a:['warm','temperatuur']}],m:'Thermoreceptoren in de huid registreren de kou en sturen impulsen via de zenuwen naar de hersenen. De hersenen activeren de spieren: je bibbert. Bij het samentrekken komt warmte vrij, zo blijft je lichaamstemperatuur op peil.'},
+{q:'Leg het verschil uit tussen een tropie en een nastie.',keys:[{l:'tropie = permanent',a:['permanent','blijvend','niet omkeerbaar','onomkeerbaar']},{l:'tropie = langzaam',a:['langzaam','traag']},{l:'nastie = tijdelijk / omkeerbaar',a:['tijdelijk','omkeerbaar']},{l:'nastie = snel',a:['snel']}],m:'Een tropie is een langzame, permanente reactie die moeilijk of niet omkeerbaar is (bv. fototropie). Een nastie is een snelle, tijdelijke en omkeerbare beweging (bv. thermonastie).'},
+{q:'Leg het verschil uit tussen passieve en actieve elektroreceptie.',keys:[{l:'passief: velden van anderen registreren',a:['registr','opvang','waarne','voel']},{l:'actief: zelf een elektrisch veld opwekken',a:['zelf','eigen','opwek','maak']},{l:'prooien vinden',a:['prooi']}],m:'Bij passieve elektroreceptie registreert een dier alleen de zwakke elektrische velden van prooidieren. Bij actieve elektroreceptie wekt het dier zelf een elektrisch veld op; storingen in dat veld verraden andere organismen. Zo kunnen ze prooien vinden.'}
+];
+
+/* ---------- TOETS ---------- */
+var POOL=[
+{y:'wn',q:'De juiste ordening van klein naar groot is: cel – weefsel – stelsel – orgaan – organisme.',a:false,ex:'Orgaan komt vóór stelsel: cel – weefsel – orgaan – stelsel – organisme.'},
+{y:'wn',q:'In een orgaan kunnen meerdere weefsels voorkomen.',a:true,ex:'De maag bestaat bv. uit klierweefsel en spierweefsel.'},
+{y:'wn',q:'In een weefsel zitten meerdere soorten cellen.',a:false,ex:'Een weefsel bestaat uit cellen met dezelfde vorm, kleur en functie.'},
+{y:'wn',q:'Chemische prikkels zijn altijd uitwendige prikkels.',a:false,ex:'Er zijn ook inwendige chemoreceptoren, die bv. veranderingen in het bloed registreren.'},
+{y:'wn',q:'Mechanoreceptoren registreren temperatuurverschillen.',a:false,ex:'Mechanoreceptoren registreren druk. Thermoreceptoren registreren temperatuur.'},
+{y:'wn',q:'Fotoreceptoren zijn fysische prikkels.',a:false,ex:'Fotoreceptoren zijn receptoren, geen prikkels. Licht is de (fysische) prikkel.'},
+{y:'wn',q:'De signalen tussen receptor en effector gaan steeds via het zenuwstelsel.',a:false,ex:'Ze kunnen ook via het hormonaal stelsel gaan.'},
+{y:'wn',q:'Bij passieve elektroreceptie kunnen organismen worden opgespoord en verdoofd.',a:false,ex:'Verdoven gebeurt bij actieve elektroreceptie, waarbij het dier zelf een elektrisch veld opwekt.'},
+{y:'wn',q:'Een prikkel wordt geregistreerd als die de drempelwaarde overschrijdt.',a:true,ex:'Onder de drempelwaarde: geen impuls. Erboven: wel een impuls.'},
+{y:'wn',q:'Een receptor met een lage drempelwaarde is weinig gevoelig.',a:false,ex:'Een lage drempelwaarde betekent: heel gevoelig.'},
+{y:'wn',q:'Overprikkeling ontstaat als de prikkelintensiteit te groot is of als er te veel prikkels tegelijk zijn.',a:true,ex:'Beide situaties belasten de receptoren te veel.'},
+{y:'wn',q:'Gewenning is de enige manier om het lichaam te beschermen tegen overprikkeling.',a:false,ex:'Ook de prikkelfilter van de hersenen beschermt.'},
+{y:'wn',q:'Een tropie is een permanente, langzame reactie die onomkeerbaar is.',a:true,ex:'Een tropie is permanent en moeilijk of niet om te keren.'},
+{y:'wn',q:'Planten groeien naar het licht doordat auxine zich verplaatst naar de belichte kant en daar de groei stimuleert.',a:false,ex:'Auxine gaat naar de schaduwkant. Daar worden de cellen langer.'},
+{y:'wn',q:'Planten hebben zintuigcellen.',a:false,ex:'Planten hebben geen zintuigcellen, wel receptormoleculen in hun cellen.'},
+{y:'wn',q:'Ethyleen stimuleert het rijpen van vruchten.',a:true,ex:'Auxine stuurt de groeirichting, ethyleen de rijping.'},
+{y:'wn',q:'Het hormonaal stelsel is sneller dan het zenuwstelsel.',a:false,ex:'Het zenuwstelsel is snel, het hormonaal stelsel trager.'},
+{y:'wn',q:'Hoe intenser de prikkel, hoe meer impulsen per seconde.',a:true,ex:'De receptor stuurt dan meer impulsen per seconde.'},
+{y:'mc',q:'Welke receptoren liggen in het oor?',opts:['fonoreceptoren en evenwichtsreceptoren','fotoreceptoren en fonoreceptoren','chemoreceptoren en mechanoreceptoren'],a:0,ex:'Het oor bevat fonoreceptoren (geluid) én evenwichtsreceptoren.'},
+{y:'mc',q:'Waar liggen thermoreceptoren?',opts:['in de huid en de tong','in de neus en het oog','in het oor'],a:0,ex:'Thermoreceptoren liggen in de huid en de tong.'},
+{y:'mc',q:'Waar liggen chemoreceptoren?',opts:['in de tong, de neus en ook inwendig','alleen in de huid','in het oog'],a:0,ex:'Smaak en geur: tong en neus. Inwendig: bv. bloedsamenstelling.'},
+{y:'mc',q:'Welke klieren maken adrenaline?',opts:['de bijnieren','de speekselklieren','de hersenen'],a:0,ex:'De bijnieren maken adrenaline.'},
+{y:'mc',q:'Wat doet adrenaline NIET?',opts:['de hartslag vertragen','de bloeddruk verhogen','de spieren beter doorbloeden'],a:0,ex:'Adrenaline versnelt de hartslag: het lichaam maakt zich klaar om te vechten of te vluchten.'},
+{y:'mc',q:'Je bibbert van de kou. Wat is de effector?',opts:['de spieren','de thermoreceptoren','de hersenen'],a:0,ex:'Thermoreceptoren = receptor, hersenen = conductor, spieren = effector.'},
+{y:'mc',q:'Een hond ruikt voedsel en begint te kwijlen. Wat is de effector?',opts:['de speekselklieren','de neus','de zenuwen'],a:0,ex:'De speekselklieren reageren met klierafscheiding.'},
+{y:'mc',q:'Zonnebloemen draaien mee met de richting van het licht. Dat is…',opts:['fotonastie','fototropie','thermonastie'],a:0,ex:'Een tijdelijke beweging met het licht mee = fotonastie.'},
+{y:'mc',q:'Wortels groeien naar beneden, mee met de zwaartekracht. Dat is…',opts:['gravitropie','fototropie','thermonastie'],a:0,ex:'Reactie op zwaartekracht = gravitropie.'},
+{y:'mc',q:'Welk hormoon beïnvloedt de groeirichting van een plant?',opts:['auxine','ethyleen','adrenaline'],a:0,ex:'Auxine stuurt de groei. Ethyleen stimuleert het rijpen van vruchten.'},
+{y:'mc',q:'Wat is celstrekking?',opts:['cellen worden langer','cellen delen zich sneller','cellen sterven af'],a:0,ex:'Bij fototropie worden de cellen aan de schaduwkant langer.'},
+{y:'mc',q:'In het labo ruik je de chemische geur na een tijdje niet meer. Hoe heet dat?',opts:['gewenning','prikkelfilter','drempelwaarde daalt'],a:0,ex:'De prikkel blijft, maar de receptoren geven geen impulsen meer: gewenning.'},
+{y:'mc',q:'Tijdens de les hoor je het verkeer buiten niet, maar een ambulance wel. Waardoor?',opts:['de prikkelfilter van de hersenen','gewenning van de receptoren','pijn'],a:0,ex:'De hersenen filteren minder belangrijke prikkels weg en laten belangrijke door.'},
+{y:'mc',q:'Wanneer daalt je drempelwaarde voor geluiden?',opts:['als je bang bent','als je moe bent','als het warm is'],a:0,ex:'Als je bang bent, ben je gevoeliger voor geluiden: de drempelwaarde daalt.'},
+{y:'mc',q:'Welk dier doet aan elektroreceptie?',opts:['het vogelbekdier','de duif','de bij'],a:0,ex:'Duiven en bijen doen aan magnetoreceptie.'},
+{y:'mc',q:'Waarom hebben vooral waterdieren elektroreceptoren?',opts:['water geleidt elektriciteit goed','water is altijd donker','waterdieren hebben geen ogen'],a:0,ex:'Water geleidt elektriciteit goed, dus elektrische velden zijn er goed te registreren.'},
+{y:'mc',q:'Wat is een voorbeeld van een orgaan?',opts:['de maag','spierweefsel','het spijsverteringsstelsel'],a:0,ex:'Spierweefsel = weefsel, spijsverteringsstelsel = stelsel.'},
+{y:'mc',q:'Wat doet het parenchymweefsel van een plant?',opts:['opslag van voedingsstoffen en water, en fotosynthese','zwaartekracht registreren','hormonen transporteren'],a:0,ex:'Parenchymcellen hebben een grote vacuole (opslag) en bladgroenkorrels (fotosynthese).'},
+{y:'mc',q:'Honger is een…',opts:['inwendige prikkel','uitwendige prikkel','receptor'],a:0,ex:'Honger en dorst ontstaan in het lichaam zelf.'},
+{y:'mc',q:'Waarom reageren planten trager dan dieren?',opts:['hormonen moeten aangemaakt, getransporteerd en geïnterpreteerd worden','planten hebben te weinig licht','planten hebben trage zenuwen'],a:0,ex:'Planten hebben geen zenuwen. Ze werken met hormonen, en dat duurt langer.'},
+{y:'mc',q:'Wat is bij planten de effector?',opts:['de cel','het blad','auxine'],a:0,ex:'Synthese: bij planten is de effector de cel.'},
+{y:'or',q:'Zet in volgorde van klein naar groot.',items:['cel','weefsel','orgaan','stelsel','organisme'],ex:'Cellen → weefsel → orgaan → stelsel → organisme.'},
+{y:'or',q:'Zet de schakels in de juiste volgorde.',items:['prikkel','receptor','conductor','effector','reactie'],ex:'Tussen receptor en conductor, en tussen conductor en effector, gaat telkens een signaal.'},
+{y:'gr',g:1,q:'Ontstaat er een impuls?',opts:['Nee','Ja'],a:0,ex:'De intensiteit blijft onder de drempelwaarde.'},
+{y:'gr',g:2,q:'Ontstaat er een impuls?',opts:['Ja','Nee'],a:0,ex:'De intensiteit komt boven de drempelwaarde.'},
+{y:'gr',g:4,q:'Hoe heet wat er vanaf de stippellijn gebeurt?',opts:['gewenning','overprikkeling','prikkelfilter'],a:0,ex:'De drempelwaarde stijgt boven de intensiteit: geen impuls meer. Dat is gewenning.'}
+];
+
+/* ---------- HULPFUNCTIES ---------- */
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function rich(s){return s.split('**').map(function(x,i){return i%2?h('b',{key:i,className:'k'},x):x})}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function stampNow(){var d=new Date();return d.toLocaleDateString('nl-BE')+' '+d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})}
+function toTop(){try{window.scrollTo(0,0)}catch(e){}}
+
+/* ---------- COMPONENTEN ---------- */
+function MC(pr){
+  var order=useMemo(function(){var o=pr.opts.map(function(x,i){return i});return pr.fixed?o:shuffle(o)},[]);
+  var s=useState(null),pick=s[0],setPick=s[1];var done=pick!==null;
+  return h('div',null,pr.extra||null,h('div',{className:'q'},rich(pr.q)),
+    order.map(function(i){return h('button',{key:i,disabled:done,className:'opt'+(done?(i===pr.a?' ok':i===pick?' bad':' off'):''),onClick:function(){setPick(i)}},pr.opts[i])}),
+    done&&h('div',{className:'ex'},h('b',null,pick===pr.a?'Juist. ':'Niet juist. '),rich(pr.ex)),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(pick===pr.a)}},'Verder →'));
+}
+
+function Order(pr){
+  var pool=useMemo(function(){return shuffle(pr.items.map(function(x,i){return i}))},[]);
+  var s1=useState(0),n=s1[0],setN=s1[1];var s2=useState(0),err=s2[0],setErr=s2[1];var s3=useState(null),fl=s3[0],setFl=s3[1];
+  var done=n===pr.items.length;
+  function tap(i){if(i===n){setN(n+1)}else{setErr(err+1);setFl(i);setTimeout(function(){setFl(null)},400)}}
+  return h('div',null,h('div',{className:'q'},rich(pr.q)),
+    pr.items.map(function(t,i){return h('div',{key:i,className:'slot'+(i<n?' fill':'')},pr.labels&&h('span',{className:'lab'},pr.labels[i]),i<n?t:'…')}),
+    !done&&h('p',{className:'muted'},pr.labels?'Tik aan wat bij de volgende schakel hoort.':'Tik aan wat als volgende komt.'),
+    !done&&pool.filter(function(i){return i>=n}).map(function(i){return h('button',{key:i,className:'opt'+(fl===i?' bad shake':''),onClick:function(){tap(i)}},pr.items[i])}),
+    done&&h('div',{className:'ex'},h('b',null,err===0?'Foutloos. ':err+(err>1?' fouten. ':' fout. ')),rich(pr.ex||'')),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(err===0)}},'Verder →'));
+}
+
+function Graph(pr){
+  var G={1:{c:'M30 88 L90 88 Q104 74 118 88 L192 88',t:'M30 58 L192 58',lab:[104,104,'geen impuls']},
+         2:{c:'M30 88 L78 88 Q88 -6 98 88 L192 88',t:'M30 58 L192 58',imp:[88,20]},
+         3:{c:'M30 108 C62 108 64 40 98 40 L192 40',t:'M30 66 L192 66',imp:[130,22]},
+         4:{c:'M30 108 C58 108 62 44 92 44 L192 44',t:'M30 90 C80 90 92 28 130 28 L192 28',dash:105,imp:[84,24]}}[pr.g];
+  var kids=[
+    h('line',{key:'ax',x1:30,y1:10,x2:30,y2:118,stroke:'#a7a9be',strokeWidth:1.5}),
+    h('line',{key:'ay',x1:30,y1:118,x2:196,y2:118,stroke:'#a7a9be',strokeWidth:1.5}),
+    h('text',{key:'ti',x:14,y:64,fill:'#a7a9be',fontSize:8,transform:'rotate(-90 14 64)',textAnchor:'middle'},'intensiteit'),
+    h('text',{key:'tt',x:194,y:130,fill:'#a7a9be',fontSize:8,textAnchor:'end'},'tijd (s)'),
+    h('path',{key:'t',d:G.t,stroke:'#e53170',strokeWidth:2,fill:'none'}),
+    h('text',{key:'tl',x:192,y:(pr.g===4?24:(pr.g===3?62:54)),fill:'#e53170',fontSize:8,textAnchor:'end'},'drempelwaarde'),
+    h('path',{key:'c',d:G.c,stroke:'#3da9fc',strokeWidth:2.5,fill:'none'})];
+  if(G.lab)kids.push(h('text',{key:'gl',x:G.lab[0],y:G.lab[1],fill:'#fffffe',fontSize:8,textAnchor:'middle'},G.lab[2]));
+  if(G.imp)kids.push(h('text',{key:'im',x:G.imp[0],y:G.imp[1]-4,fill:'#fffffe',fontSize:8,textAnchor:'middle'},'impuls'),h('line',{key:'il',x1:G.imp[0],y1:G.imp[1]+10,x2:G.imp[0],y2:G.imp[1],stroke:'#fffffe',strokeWidth:1.2}));
+  if(G.dash)kids.push(h('line',{key:'d',x1:G.dash,y1:20,x2:G.dash,y2:118,stroke:'#fffffe',strokeWidth:1,strokeDasharray:'3 3'}),h('text',{key:'dt',x:G.dash+4,y:112,fill:'#fffffe',fontSize:7},'vanaf hier: geen impuls'));
+  return h('div',{className:'card',style:{padding:'8px'}},h('svg',{viewBox:'0 0 200 134',style:{width:'100%',display:'block'}},kids));
+}
+
+function ReadCard(pr){
+  var c=pr.c;var s1=useState(0),n=s1[0],setN=s1[1];var s2=useState(true),wait=s2[0],setWait=s2[1];
+  var all=n>=c.p.length;
+  useEffect(function(){if(all)return;setWait(true);var w=c.p[n].split(' ').length;var t=setTimeout(function(){setWait(false)},Math.min(6000,Math.max(1500,w*110)));return function(){clearTimeout(t)}},[n]);
+  return h('div',null,h('h2',null,c.t),
+    c.p.map(function(p,i){return h('p',{key:i,className:'p'+(all||i===n?'':i<n?' read':' dim')},rich(p))}),
+    !all&&h('button',{className:'btn',disabled:wait,onClick:function(){setN(n+1)}},wait?'Lees…':(n===c.p.length-1?'Gelezen ✓ → check':'Gelezen ✓')),
+    all&&h('div',{className:'card'},h('div',{className:'muted'},'Snelle check'),h(MC,{q:c.c.q,opts:c.c.opts,a:c.c.a,ex:c.c.ex,onDone:pr.onDone})));
+}
+
+function Sort1(pr){
+  var it=pr.it;var s=useState(null),pick=s[0],setPick=s[1];var done=pick!==null;
+  var O=[['dier','Dier'],['plant','Plant'],['beide','Allebei']];
+  return h('div',null,h('p',{className:'muted'},'Bij dieren, bij planten of allebei?'),
+    h('div',{className:'card',style:{fontSize:'21px',fontWeight:800,textAlign:'center',padding:'26px 14px'}},it.t),
+    h('div',{className:'row'},O.map(function(o){return h('button',{key:o[0],disabled:done,className:'opt'+(done?(o[0]===it.a?' ok':o[0]===pick?' bad':' off'):''),style:{textAlign:'center'},onClick:function(){setPick(o[0])}},o[1])})),
+    done&&h('div',{className:'ex'},h('b',null,pick===it.a?'Juist. ':'Niet juist. '),it.ex),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(pick===it.a)}},'Verder →'));
+}
+
+function LegUit(pr){
+  var it=pr.it;var s1=useState(''),txt=s1[0],setTxt=s1[1];var s2=useState(null),res=s2[0],setRes=s2[1];
+  function check(){var t=norm(txt);setRes(it.keys.map(function(k){return k.a.some(function(a){return t.indexOf(norm(a))>=0})}))}
+  var f=res?res.filter(Boolean).length:0;
+  return h('div',null,h('p',{className:'muted'},'Schrijf je antwoord in volledige zinnen, zoals op de toets.'),h('div',{className:'q'},it.q),
+    h('textarea',{value:txt,disabled:!!res,onChange:function(e){setTxt(e.target.value)},placeholder:'Typ hier je uitleg…'}),
+    !res&&h('button',{className:'btn',disabled:txt.trim().length<20,onClick:check},txt.trim().length<20?'Schrijf minstens één zin':'Controleer'),
+    res&&h('div',{className:'card'},h('b',null,f+' van '+it.keys.length+' kernideeën gevonden'),
+      it.keys.map(function(k,i){return h('div',{key:i,className:'kw'},(res[i]?'✅ ':'❌ ')+k.l)})),
+    res&&h('div',{className:'ex'},h('b',null,'Modelantwoord: '),it.m),
+    res&&h('p',{className:'muted'},'De controle zoekt naar sleutelwoorden. Vergelijk ook zelf met het modelantwoord.'),
+    res&&h('button',{className:'btn',onClick:function(){pr.onDone(f,it.keys.length)}},'Verder →'));
+}
+
+function Result(pr){
+  var s=useState(stampNow),stamp=s[0];var s2=useState(''),msg=s2[0],setMsg=s2[1];
+  var min=Math.max(1,Math.round((Date.now()-pr.start)/60000));
+  var text='Biologie · Thema '+T.nr+' · '+T.title+'\n'+pr.rit+'\nScore: '+pr.score+'\n'+pr.lines.join('\n')+'\nPoging '+pr.attempt+' · '+stamp+' · '+min+' min';
+  useEffect(function(){store.set(pr.skey,{score:pr.score,stamp:stamp})},[]);
+  function share(){
+    if(navigator.share){navigator.share({text:text}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){setMsg('Gekopieerd: plak het in een bericht.')},function(){setMsg('Kopiëren lukt niet: maak een screenshot.')})}
+    else setMsg('Maak een screenshot van deze kaart.');
+  }
+  return h('div',null,h('div',{className:'res'},
+      h('div',{className:'muted'},'Biologie · Thema '+T.nr),h('div',{style:{fontWeight:800,fontSize:'18px'}},pr.rit),
+      h('div',{className:'score'},pr.score),
+      pr.lines.map(function(l,i){return h('div',{key:i,className:'line'},l)}),
+      h('div',{className:'muted',style:{marginTop:'12px'}},'Poging '+pr.attempt+' · '+stamp+' · '+min+' min')),
+    h('button',{className:'btn',onClick:share},'📤 Stuur resultaat naar papa'),msg&&h('p',{className:'muted'},msg),
+    pr.extra||null,
+    h('button',{className:'btn ghost',onClick:pr.onExit},'Terug naar Thema '+T.nr));
+}
+
+function useAttempt(k){var s=useState(function(){var n=store.get(k,0)+1;store.set(k,n);return n});return s[0]}
+
+function Rit1(pr){
+  var S=useMemo(function(){return[
+    {l:'Lezen',items:CARDS,r:function(it,d){return h(ReadCard,{c:it,onDone:function(ok){d(ok?1:0,1)}})}},
+    {l:'Ketting',items:KETTING,r:function(it,d){return h(Order,{q:it.q,items:it.items,labels:ROLES,ex:it.ex,onDone:function(ok){d(ok?1:0,1)}})}},
+    {l:'Dier/plant',items:shuffle(SORT),r:function(it,d){return h(Sort1,{it:it,onDone:function(ok){d(ok?1:0,1)}})}},
+    {l:'Grafieken',items:GRAPHS,r:function(it,d){return h(MC,{q:it.q,opts:it.opts,a:it.a,ex:it.ex,fixed:true,extra:h(Graph,{g:it.g}),onDone:function(ok){d(ok?1:0,1)}})}},
+    {l:'Leg uit',items:shuffle(LEGUIT).slice(0,4),r:function(it,d){return h(LegUit,{it:it,onDone:d})}}]},[]);
+  var s1=useState(0),st=s1[0],setSt=s1[1];var s2=useState(0),i=s2[0],setI=s2[1];var s3=useState(0),mx=s3[0],setMx=s3[1];var s4=useState({}),res=s4[0],setRes=s4[1];
+  var s5=useState(Date.now),start=s5[0];var attempt=useAttempt('bio-t1-rit1');
+  function done(a,b){var k=st+'-'+i;setRes(function(r){var o=Object.assign({},r);o[k]=[a,b];return o});
+    if(i+1<S[st].items.length)setI(i+1);else{setSt(st+1);setI(0);setMx(Math.max(mx,st+1))}toTop()}
+  if(st>=S.length){
+    var sum=S.map(function(x,si){var a=0,b=0;x.items.forEach(function(_,ii){var r=res[si+'-'+ii];if(r){a+=r[0];b+=r[1]}});return [a,b]});
+    var lines=['Leeskaarten (checks): '+sum[0][0]+'/'+sum[0][1],'Ketting foutloos: '+sum[1][0]+'/'+sum[1][1],'Dier of plant: '+sum[2][0]+'/'+sum[2][1],'Grafieken: '+sum[3][0]+'/'+sum[3][1],'Leg uit (kernideeën): '+sum[4][0]+'/'+sum[4][1]];
+    var A=sum.reduce(function(s,x){return s+x[0]},0),B=sum.reduce(function(s,x){return s+x[1]},0);
+    return h(Result,{rit:'Rit 1 · Leren',score:Math.round(A/B*100)+'%',lines:lines,start:start,attempt:attempt,skey:'bio-t1-rit1-last',onExit:pr.onExit});
+  }
+  var stage=S[st];var it=stage.items[i];
+  return h('div',null,
+    h('div',{className:'tabs'},S.map(function(x,si){return h('button',{key:si,disabled:si>mx,className:'tab'+(si===st?' on':si<=mx?' done':''),onClick:function(){setSt(si);setI(0);toTop()}},x.l)})),
+    h('div',{className:'bar'},h('i',{style:{width:(i/stage.items.length*100)+'%'}})),
+    h('p',{className:'muted'},stage.l+' · '+(i+1)+'/'+stage.items.length),
+    h('div',{key:st+'-'+i},stage.r(it,done)));
+}
+
+function Toets(pr){
+  var s0=useState(function(){return shuffle(POOL).slice(0,18).concat(shuffle(LEGUIT).slice(0,2).map(function(x){return Object.assign({y:'open'},x)}))}),qs=s0[0];
+  var s1=useState(0),i=s1[0],setI=s1[1];var s2=useState([]),pts=s2[0],setPts=s2[1];var s3=useState([]),wrong=s3[0],setWrong=s3[1];
+  var s5=useState(Date.now),start=s5[0];var attempt=useAttempt('bio-t1-rit2');
+  function next(p,q){setPts(pts.concat([p]));if(p<1)setWrong(wrong.concat([q]));setI(i+1);toTop()}
+  if(i>=qs.length){
+    var total=Math.round(pts.reduce(function(a,b){return a+b},0)*2)/2;
+    var review=h('div',{className:'card'},h('b',null,wrong.length?'Herbekijk deze vragen':'Alles juist!'),
+      wrong.map(function(q,k){var ans=q.y==='wn'?(q.a?'Waar':'Niet waar'):q.y==='or'?q.items.join(' → '):q.y==='open'?q.m:q.opts[q.a];
+        return h('div',{key:k,style:{borderTop:'1px solid #2e2d45',padding:'10px 0',fontSize:'15px',lineHeight:1.45}},h('div',null,q.q),h('div',{style:{color:'#2cb67d'}},'→ '+ans))}));
+    return h(Result,{rit:'Rit 2 · Toets',score:total+'/'+qs.length,lines:['Fouten of half juist: '+wrong.length],start:start,attempt:attempt,skey:'bio-t1-rit2-last',extra:review,onExit:pr.onExit});
+  }
+  var q=qs[i];var body;
+  function d(ok){next(ok?1:0,q)}
+  if(q.y==='wn')body=h(MC,{q:q.q,opts:['Waar','Niet waar'],a:q.a?0:1,ex:q.ex,fixed:true,extra:h('p',{className:'muted'},'Waar of niet waar?'),onDone:d});
+  else if(q.y==='mc')body=h(MC,{q:q.q,opts:q.opts,a:q.a,ex:q.ex,onDone:d});
+  else if(q.y==='gr')body=h(MC,{q:q.q,opts:q.opts,a:q.a,ex:q.ex,fixed:true,extra:h(Graph,{g:q.g}),onDone:d});
+  else if(q.y==='or')body=h(Order,{q:q.q,items:q.items,ex:q.ex,onDone:d});
+  else body=h(LegUit,{it:q,onDone:function(f,t){next(f/t>=0.99?1:f/t>=0.5?0.5:0,q)}});
+  return h('div',null,h('div',{className:'bar'},h('i',{style:{width:(i/qs.length*100)+'%'}})),
+    h('p',{className:'muted'},'Vraag '+(i+1)+'/'+qs.length),h('div',{key:i},body));
+}
+
+function Home(pr){
+  var r1=store.get('bio-t1-rit1-last',null),r2=store.get('bio-t1-rit2-last',null);
+  return h('div',null,h('a',{className:'back',href:'index.html'},'← Alle thema\'s'),
+    h('div',{className:'muted',style:{marginTop:'14px',fontWeight:700,color:'#2cb67d'}},'BIOLOGIE · THEMA 1'),
+    h('h1',null,'Van prikkel tot reactie'),
+    h('p',{className:'muted'},'Cursus p. 12–27: van cel tot organisme, homeostase, receptoren, conductoren, effectoren, drempelwaarde, planten.'),
+    h('button',{className:'btn big',onClick:function(){pr.go('r1')}},'Rit 1 · Leren',h('small',null,'±25 min · 10 korte leeskaarten, ketting, dier of plant, grafieken, leg uit')),
+    h('button',{className:'btn big ghost',onClick:function(){pr.go('r2')}},'Rit 2 · Toets',h('small',null,'±15 min · 20 vragen, waarvan 2 leg-uit-vragen')),
+    h('div',{className:'card muted'},'Tip: doe Rit 1 en Rit 2 op een ander moment. Op het einde krijg je een resultaatkaart om door te sturen.'),
+    (r1||r2)&&h('div',{className:'card muted'},r1&&h('div',null,'Laatste Rit 1: '+r1.score+' · '+r1.stamp),r2&&h('div',null,'Laatste toets: '+r2.score+' · '+r2.stamp)));
+}
+
+function App(){
+  var s=useState('home'),scr=s[0],setScr=s[1];
+  function go(x){setScr(x);toTop()}
+  function exit(){go('home')}
+  var content=scr==='r1'?h(Rit1,{onExit:function(){go('home')}}):scr==='r2'?h(Toets,{onExit:function(){go('home')}}):h(Home,{go:go});
+  return h('div',{className:'wrap'},scr!=='home'&&h('button',{className:'back',style:{background:'none',border:0,padding:0,fontFamily:'inherit',cursor:'pointer',color:'#a7a9be',fontSize:'14px'},onClick:exit},'← Stoppen'),content);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
