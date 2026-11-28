@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thema 2 · Lichtprikkels en zien</title>
+<style>
+:root{--c:#7f5af0}
+body{margin:0;background:#0f0e17;color:#fffffe;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 70px}
+h1{font-size:25px;margin:6px 0 4px}h2{font-size:21px;margin:8px 0 14px;color:var(--c)}
+.muted{color:#a7a9be;font-size:14px;line-height:1.45}
+a.back{color:#a7a9be;text-decoration:none;font-size:14px}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:800;color:#0f0e17;background:var(--c);margin:12px 0;cursor:pointer;font-family:inherit}
+.btn:disabled{opacity:.35}
+.btn.ghost{background:#24233a;color:#fffffe}
+.big{text-align:left;padding:18px}.big small{display:block;font-weight:500;font-size:14px;margin-top:4px;opacity:.85}
+.card{background:#1b1a2a;border-radius:16px;padding:16px;margin:12px 0}
+.p{line-height:1.6;font-size:17px;margin:0 0 14px;transition:opacity .3s,filter .3s}
+.p.read{opacity:.55}.p.dim{opacity:.15;filter:blur(3px)}
+b.k{color:var(--c)}
+.q{font-size:18px;font-weight:700;line-height:1.45;margin:4px 0 12px}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border:2px solid #2e2d45;border-radius:12px;background:#24233a;color:#fffffe;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+.opt.ok{background:#2cb67d;border-color:#2cb67d;color:#0f0e17}
+.opt.bad{background:#e53170;border-color:#e53170}
+.opt.off{opacity:.4}
+.ex{background:#24233a;border-left:4px solid var(--c);padding:12px;border-radius:10px;margin-top:12px;line-height:1.5;font-size:15px}
+.tabs{display:flex;gap:5px;margin:10px 0 6px}
+.tab{flex:1;padding:8px 2px;border-radius:9px;background:#1b1a2a;font-size:11.5px;font-weight:700;border:0;color:#5f5e75;font-family:inherit}
+.tab.on{background:var(--c);color:#0f0e17}.tab.done{color:#fffffe;background:#24233a}
+.bar{height:6px;background:#24233a;border-radius:3px;margin:6px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);transition:width .3s}
+.slot{padding:11px 12px;margin:6px 0;border-radius:10px;border:2px dashed #2e2d45;color:#5f5e75;font-size:15px}
+.slot.fill{border:2px solid var(--c);color:#fffffe;background:#231d3a}
+.lab{display:inline-block;min-width:96px;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--c);letter-spacing:.04em}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.row{display:flex;gap:8px}.row .btn{margin:6px 0}
+textarea{width:100%;box-sizing:border-box;min-height:120px;border-radius:12px;padding:12px;font-size:16px;background:#0f0e17;color:#fffffe;border:2px solid #2e2d45;font-family:inherit}
+.kw{padding:6px 0;font-size:15px}
+.res{background:linear-gradient(160deg,#231d3a,#1b1a2a);border:2px solid var(--c);border-radius:20px;padding:20px;text-align:center}
+.res .score{font-size:46px;font-weight:900;color:var(--c);margin:6px 0}
+.res .line{font-size:15px;margin:4px 0}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+var h=React.createElement,useState=React.useState,useEffect=React.useEffect,useMemo=React.useMemo;
+var T={nr:2,title:'Lichtprikkels en zien'};
+var ROLES=['prikkel','receptor','conductor','effector','reactie'];
+var HL='#7f5af0';
+
+/* ---------- LEESKAARTEN (alleen inhoud uit de cursus, p. 34-43) ---------- */
+var CARDS=[
+{t:'1. Van lichtprikkel tot reactie',p:[
+'**Licht** is een **fysische prikkel**. Mensen en andere dieren nemen het waar met de **licht-** of **fotoreceptoren** in het oog.',
+'Geprikkelde lichtreceptoren zetten de prikkels om in **impulsen**. Die gaan via **zenuwen** naar de hersenen: de zenuwen zijn de **conductoren**.',
+'De hersenen sturen impulsen via het zenuwstelsel of het hormonaal stelsel naar de **spieren** of de **klieren**: de **effectoren**. Je wordt bang als je een spin ziet: je begint te **zweten** (klieren) en je **rent weg** (spieren).'],
+c:{q:'Je ziet een spin en begint te zweten. Wat is hier de effector?',opts:['de (zweet)klieren','de fotoreceptoren','de zenuwen'],a:0,ex:'Zweten = klierafscheiding, dus de klieren zijn de effector. Wegrennen = spieren.'}},
+{t:'2. Beschermende delen: oogkas, wenkbrauwen, wimpers',p:[
+'De oogbol ligt in een holte in de schedel: de **oogkas** (vorm van een piramide). Ze beschermt het oog tegen stoten en verwondingen. De ruimte tussen oogkas en oogbol is opgevuld met **vetweefsel** en spieren: het vetweefsel houdt het oog op zijn plaats en vangt schokken op.',
+'De **wenkbrauwen** zorgen ervoor dat er geen **water of zweet** in het oog terechtkomt. Door de richting van de haartjes loopt het opzij van je gezicht.',
+'De **wimpers** beschermen extra tegen waterdruppels, houden **stofdeeltjes** tegen en **filteren fel licht**. Het zijn ook gevoelige **tastharen**: raakt een stofdeeltje of een vliegje ze aan, dan sluiten de **oogleden** in een **reflex**.'],
+c:{q:'Wat houdt stofdeeltjes tegen?',opts:['de wimpers','de wenkbrauwen','de oogkas'],a:0,ex:'Wenkbrauwen: water en zweet. Wimpers: waterdruppels, stofdeeltjes en fel licht.'}},
+{t:'3. Traanvocht',p:[
+'De **traanklieren** maken voortdurend **traanvocht** aan, zodat het oog niet **uitdroogt**. Traanvocht bestaat uit water en een beetje zout, en bevat **bacteriedodende enzymen**.',
+'Bij elke knippering verspreiden de oogleden het traanvocht over de oogbol. Knipperen beschermt tegen uitdroging en voert **stofdeeltjes** af naar de **binnenste ooghoek**.',
+'Met het traanvocht gaan ze via de **traankanaaltjes**, het **traanzakje** en de **traanbuis** naar de neus- en keelholte.',
+'Bij hevige emoties of irritatie wordt er vaak te veel traanvocht gemaakt: er lopen druppels uit het oog en een deel gaat naar de neus.'],
+c:{q:'Welke weg volgt traanvocht na de ooghoek?',opts:['traankanaaltjes → traanzakje → traanbuis','traanbuis → traanklier → traanzakje','traanzakje → wimpers → neus'],a:0,ex:'Traankanaaltjes, traanzakje, traanbuis, en zo naar neus- en keelholte.'}},
+{t:'4. Oogspieren',p:[
+'Elk oog heeft **zes oogspieren**: **vier rechte** en **twee schuine**. Ze zitten met één uiteinde vast aan een ring achteraan in de oogkas, met het andere aan de oogbol. Door ontspannen en samentrekken bewegen ze de oogbol.',
+'De **bovenste en onderste** rechte oogspieren maken een **verticale** beweging mogelijk. De **binnenste en buitenste** rechte oogspieren laten het oog van **links naar rechts** bewegen.',
+'De vier rechte oogspieren richten beide ogen naar de neus; de schuine oogspieren compenseren dat. Zo kun je met beide ogen focussen op eenzelfde voorwerp of punt: het **fixatiepunt**.'],
+c:{q:'Hoeveel oogspieren heeft één oog?',opts:['zes: vier rechte en twee schuine','vier: allemaal rechte','acht'],a:0,ex:'Zes oogspieren: vier rechte en twee schuine.'}},
+{t:'5. Drie lagen in de wand van het oog',p:[
+'De wand van het oog bestaat uit **drie lagen**, van buiten naar binnen: het **harde oogvlies**, het **vaatvlies** en het **netvlies**.',
+'Het **harde oogvlies** is de stevige witte buitenlaag. Het beschermt de inwendige delen. Vooraan gaat het over in een lichtdoorlatend vlies: het **hoornvlies**.',
+'Het **vaatvlies** is zwart en sterk doorbloed. Vooraan gaat het over in een gekleurde ring: de **iris** of het **regenboogvlies**. De iris bevat **pigmentkorrels** (melanine) die het oog kleur geven en het tegen overmatige belichting beschermen. De opening in het midden van de iris is de **pupil**: die regelt de lichtinval.',
+'Het **netvlies** is de binnenste, zeer dunne laag. Het wordt gevoed door het vaatvlies en vangt het licht op. De plaats met de hoogste concentratie receptoren, net achter de pupil, is de **gele vlek**. Waar de **oogzenuw** het oog verlaat, liggen **geen fotoreceptoren**: de **blinde vlek**.'],
+c:{q:'Van welke laag is de iris het voorste deel?',opts:['het vaatvlies','het netvlies','het harde oogvlies'],a:0,ex:'Vaatvlies → vooraan de iris. Harde oogvlies → vooraan het hoornvlies.'}},
+{t:'6. Glasachtig lichaam, ooglens en oogkamers',p:[
+'De oogbol is opgevuld met een doorzichtige, geleiachtige massa: het **glasachtig lichaam**. Het geeft **vorm en stevigheid** aan de oogbol en drukt het netvlies tegen het vaatvlies.',
+'Achter de pupil ligt de doorzichtige en **elastische ooglens**. Die zit met **lensbandjes** vast aan het **straallichaam**, een cirkelvormige verdikking van het vaatvlies.',
+'In het straallichaam ligt een kringspier: de **accommodatiespier**. Die speelt een belangrijke rol bij de vormverandering van de ooglens.',
+'De ruimte tussen het hoornvlies en de ooglens is de **voorste oogkamer**, de ruimte tussen de iris en de ooglens de **achterste oogkamer**. Beide zijn gevuld met **oogvocht**, dat een **voedende** functie heeft.'],
+c:{q:'Waar ligt de accommodatiespier?',opts:['in het straallichaam','in de iris','in het glasachtig lichaam'],a:0,ex:'De accommodatiespier is een kringspier in het straallichaam. In de iris liggen de kringspier en de straalspier van de pupil.'}},
+{t:'7. Beeldvorming op het netvlies',p:[
+'Invallende lichtstralen worden **gebroken** door het **hoornvlies**, het **oogvocht** in de voorste oogkamer, de **ooglens** en het **glasachtig lichaam**. De breking bij hoornvlies, voorste oogkamer en ooglens is de belangrijkste.',
+'De ooglens is een **bolle lens**: de lichtstralen **convergeren** naar het brandpunt. Het beeld wordt **verkleind en omgekeerd**.',
+'Je ziet scherp wanneer het scherpste beeld **juist op het netvlies** valt. De vorm van de oogbol en de vorm van de ooglens spelen daarbij een belangrijke rol. De oogbol is een bal met een doorsnede van ongeveer 2,3 cm.'],
+c:{q:'Hoe is het beeld op het netvlies?',opts:['verkleind en omgekeerd','vergroot en rechtop','even groot en omgekeerd'],a:0,ex:'De bolle ooglens laat de stralen convergeren: het beeld is verkleind en omgekeerd.'}},
+{t:'8. Functie en werking van de iris',p:[
+'De grootte van de pupil bepaalt hoeveel licht er in het oog komt. Die wordt geregeld door de **kringspier** en de **straalspier** in de **iris**.',
+'De **kringspier** ligt in het midden van de iris, dicht tegen de pupil. De **straalspier** bestaat uit spiervezels die **straalsgewijs** rond de pupil liggen.',
+'Kijk je naar het licht, dan **trekt de kringspier samen** en **vernauwt de pupil**. Zo wordt je oog beschermd tegen overmatig licht.',
+'Is er weinig licht, dan **trekt de straalspier samen** en **ontspant de kringspier**: de **pupil wordt groter** en er komt meer licht binnen.',
+'Ook emoties beïnvloeden de pupilgrootte: pupillen worden groter in gevaarlijke of stressvolle situaties, maar ook als je iemand knap vindt.'],
+c:{q:'Je komt een donkere kamer binnen. Wat gebeurt er?',opts:['de straalspier trekt samen, de pupil wordt groter','de kringspier trekt samen, de pupil wordt kleiner','de accommodatiespier trekt samen'],a:0,ex:'Weinig licht: straalspier samen, kringspier ontspant, pupil groter. Veel licht: kringspier samen, pupil kleiner.'}},
+{t:'9. Accommodatie: ver en dichtbij',p:[
+'De **accommodatiespier** beïnvloedt de **vorm van de ooglens**.',
+'Kijk je naar een voorwerp **veraf**, dan is de accommodatiespier **in rust**. De **lensbandjes** staan dan **strak gespannen** en trekken aan de ooglens: die **vlakt af**. Er valt een scherp beeld op het netvlies.',
+'Kijk je naar iets **dichtbij**, dan **trekt de accommodatiespier samen** (in actie): de kring wordt kleiner. De lensbandjes staan **minder strak**, de trekkracht vermindert en de ooglens wordt door haar **elasticiteit boller**. De lichtbreking verandert en je krijgt weer het scherpste beeld op het netvlies.',
+'Heeft de ooglens haar maximale bolvorm, dan is het **nabijheidspunt** bereikt: het dichtstbijgelegen punt dat je zonder hulpmiddelen nog scherp kunt zien.',
+'Kijk je van veraf plots naar dichtbij, dan is het beeld eerst onscherp: je ogen moeten **accommoderen**. De accommodatiespier spant op, de lensbandjes ontspannen en de lens wordt boller. Zo schuift het scherpste beeld naar voren tot precies op het netvlies.'],
+c:{q:'Je leest een boek. Hoe staat je ooglens?',opts:['bol: accommodatiespier in actie, lensbandjes ontspannen','afgevlakt: accommodatiespier in rust, lensbandjes strak','bol: lensbandjes strak gespannen'],a:0,ex:'Dichtbij: spier samen, bandjes ontspannen, lens bol. Veraf: spier in rust, bandjes strak, lens plat.'}},
+{t:'10. Oorzaken van een wazig zicht',p:[
+'Is de oogbol te lang of te kort, dan valt het scherpste beeld niet op het netvlies, maar ervoor of erachter: je ziet onscherp.',
+'**Bijziendheid** (myopie): dichtbij scherp, **veraf wazig**. De oogbol is **langer** dan normaal of de ooglens blijft **te bol**. Het scherpste beeld valt **vóór het netvlies**. Een bril met **holle** (negatieve) lenzen helpt.',
+'**Verziendheid** (hypermetropie): veraf scherp, **dichtbij wazig**. De oogbol is **korter** of de ooglens blijft **te vlak**. Het scherpste beeld valt **achter het netvlies**. Een bril met **bolle** (positieve) lenzen helpt. Een laserbehandeling van het hoornvlies kan ook.',
+'**Ouderdomsverziendheid**: de ooglens verliest haar **elasticiteit** en wordt minder bol. Het nabijheidspunt komt verder te liggen. Een leesbril met **bolle** lenzen helpt.',
+'**Cataract**: een **vertroebeling** van de ooglens. De ooglens kan vervangen worden door een kunstlens.'],
+c:{q:'Iemand ziet veraf wazig. Het beeld valt vóór het netvlies. Welke bril?',opts:['holle lenzen (bijziend)','bolle lenzen (verziend)','geen bril helpt'],a:0,ex:'Bijziend = beeld vóór het netvlies = holle lens. Verziend = achter het netvlies = bolle lens.'}},
+{t:'11. Netvlies: staafjes en kegeltjes',p:[
+'In het netvlies liggen de fotoreceptoren: ongeveer **4,5 miljoen kegeltjes** en **90 miljoen staafjes**. Ze zijn verbonden met **zenuwcellen**, die via zenuwvezels verbonden zijn met de **oogzenuw**.',
+'Achter de receptoren, vóór het vaatvlies, ligt een lichtabsorberende **pigmentlaag**. De zwarte melanine voorkomt dat het licht in het oog **weerkaatst**.',
+'Staafjes en kegeltjes zijn **niet gelijkmatig verdeeld**. Op de **blinde vlek** liggen geen receptoren. Op de **gele vlek** ligt de grootste concentratie **kegeltjes**: daar zie je scherp en gekleurd. Elders liggen staafjes en kegeltjes door elkaar; aan de zijkanten van het netvlies liggen **enkel staafjes**.',
+'**Kegeltjes** zorgen dat je **kleuren** ziet. Er zijn **drie soorten**: gevoelig voor **rood**, **groen** of **blauw** licht. Andere kleuren zie je als meerdere soorten tegelijk geprikkeld worden. Kegeltjes werken niet bij weinig licht: ze hebben een **hoge drempelwaarde**.',
+'**Staafjes** zijn zeer lichtgevoelig: ze geven al impulsen bij weinig licht, ze hebben een **lage drempelwaarde**. Dankzij de staafjes zie je bij **schemerlicht** de omtrek van voorwerpen en **grijze tinten**.',
+'Omdat je ogen voortdurend bewegen en niet vanuit hetzelfde punt kijken, valt een beeld nooit in beide ogen op de blinde vlek.'],
+c:{q:'Waarmee zie je bij schemerlicht?',opts:['met de staafjes','met de kegeltjes','met de pigmentlaag'],a:0,ex:'Staafjes: lage drempelwaarde, werken bij weinig licht (grijze tinten). Kegeltjes: kleuren, hoge drempelwaarde.'}},
+{t:'12. Fotopigmenten en oogproblemen',p:[
+'**Fotopigmenten** in staafjes en kegeltjes zijn chemische stoffen die gevoelig zijn voor licht. Onder invloed van licht **breken ze af**, waardoor een **impuls** ontstaat. Daarna worden ze opnieuw aangemaakt, wat enkele seconden kan duren. Daarom zie je vlekken als je lang in een felle lamp keek.',
+'De pigmentlaag zorgt ook voor de opslag van **vitamine A**, nodig voor de aanmaak van **rodopsine**, het fotopigment in de staafjes. Bij een tekort werken de staafjes minder goed: **nachtblindheid**.',
+'Werken een of meer soorten kegeltjes niet goed, dan heb je **kleurenslechtziendheid**: erfelijk, en vaker bij **mannen** (ongeveer 1 op 12) dan bij vrouwen (1 op 250). Je spoort het op met de **Ishihara-test**. Meestal gaat het om rood en groen (**daltonisme**).',
+'Sterven de kegeltjes in de gele vlek af, dan ontstaat er een zwarte vlek in het midden van het gezichtsveld: **maculadegeneratie** (gele vlek = macula lutea).'],
+c:{q:'Een tekort aan vitamine A geeft…',opts:['nachtblindheid','kleurenslechtziendheid','cataract'],a:0,ex:'Vitamine A is nodig voor rodopsine in de staafjes. Te weinig: nachtblindheid.'}},
+{t:'13. Interpretatie door de hersenen',p:[
+'De mens heeft een goed **dieptezicht**, omdat hij met beide ogen eenzelfde voorwerp kan fixeren: hij kan **stereoscopisch** kijken.',
+'Beide ogen zien het voorwerp vanuit een iets **ander perspectief**. Dat kleine verschil tussen wat het linkeroog en het rechteroog ziet, is voor de hersenen erg belangrijk. De hersenen **voegen beide beelden samen** tot een **totaalbeeld**. Zo krijg je **ruimte- of dieptezicht** in het deel van het gezichtsveld dat **zichtbaar is voor beide ogen**.',
+'Zie je maar met **één oog**, dan vervolledigen je hersenen het beeld, maar heb je **geen dieptezicht**.',
+'**Optische illusies**: je hersenen interpreteren, analyseren en corrigeren wat je ziet en vullen ontbrekende stukjes aan. Ze kunnen misleid worden: illusies nemen een loopje met je **hersenen**, niet met je ogen.',
+'**Vloeiende bewegingen**: elke impuls blijft nog **0,1 seconde** nawerken. Volgen beelden elkaar op met **meer dan 25 beelden per seconde**, dan zorgt die traagheid voor een vloeiende beweging.'],
+c:{q:'Hoe heet de wetenschappelijke term voor kijken met beide ogen naar hetzelfde voorwerp, met dieptezicht?',opts:['stereoscopisch kijken','stereofonisch horen','accommoderen'],a:0,ex:'Stereoscopisch (met de ogen). Stereofonisch is voor de oren (Thema 3).'}}
+];
+
+/* ---------- SCHEMA'S ---------- */
+var CX=180,CY=105;
+function pt(r,a){var t=a*Math.PI/180;return [CX+r*Math.cos(t),CY-r*Math.sin(t)]}
+function arc(r,a1,a2){var p=pt(r,a1),q=pt(r,a2);return 'M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+' A'+r+' '+r+' 0 1 1 '+q[0].toFixed(1)+' '+q[1].toFixed(1)}
+var OOG=[
+[1,'harde oogvlies',201,28,205,8],[2,'vaatvlies',216,42,250,12],[3,'netvlies',232,62,292,36],[4,'hoornvlies',95,100,66,58],
+[5,'iris',118,88,100,24],[6,'pupil',116,105,36,104],[7,'ooglens',134,108,82,184],[8,'lensbandjes',128,90,150,14],
+[9,'straallichaam',128,130,118,198],[10,'glasachtig lichaam',190,112,200,196],[11,'gele vlek',247,98,302,72],[12,'blinde vlek',245,121,302,104],
+[13,'oogzenuw',296,135,302,176],[14,'voorste oogkamer',107,112,40,146]];
+function markers(list,hl){var out=[];list.forEach(function(m){var on=m[0]===hl;
+  out.push(h('line',{key:'l'+m[0],x1:m[4],y1:m[5],x2:m[2],y2:m[3],stroke:on?HL:'#fffffe',strokeOpacity:on?1:.35,strokeWidth:on?1.4:.8}),
+    h('circle',{key:'c'+m[0],cx:m[4],cy:m[5],r:on?10:8,fill:on?HL:'#a7a9be'}),
+    h('text',{key:'t'+m[0],x:m[4],y:m[5]+3.2,fontSize:on?10:8.5,fontWeight:800,fill:'#0f0e17',textAnchor:'middle'},m[0]))});return out}
+function svgCard(vb,kids,cap){return h('div',{className:'card',style:{padding:'6px'}},h('svg',{viewBox:vb,style:{width:'100%',display:'block'}},kids),cap&&h('div',{className:'muted',style:{fontSize:'12px',textAlign:'center'}},cap))}
+function Oog(pr){
+  var a=pt(80,160),b=pt(80,200);
+  var k=[
+    h('circle',{key:'gl',cx:CX,cy:CY,r:66,fill:'#3b3550'}),
+    h('path',{key:'vk',d:'M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' A40 40 0 0 0 '+b[0].toFixed(1)+' '+b[1].toFixed(1)+' L118 128 L118 82 Z',fill:'#5b8fbf',fillOpacity:.35}),
+    h('path',{key:'ho',d:arc(80,160,200),stroke:'#e9ecef',strokeWidth:6,fill:'none'}),
+    h('path',{key:'co',d:'M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+' A40 40 0 0 0 '+b[0].toFixed(1)+' '+b[1].toFixed(1),stroke:'#cfe8ff',strokeWidth:3,fill:'none'}),
+    h('path',{key:'va',d:arc(73,150,210),stroke:'#6b2c2c',strokeWidth:5,fill:'none'}),
+    h('path',{key:'ne',d:arc(68,152,208),stroke:'#e08a6a',strokeWidth:3,fill:'none'}),
+    h('line',{key:'i1',x1:118,y1:80,x2:118,y2:97,stroke:'#a0703f',strokeWidth:5}),
+    h('line',{key:'i2',x1:118,y1:113,x2:118,y2:130,stroke:'#a0703f',strokeWidth:5}),
+    h('circle',{key:'s1',cx:128,cy:79,r:5,fill:'#7a3b3b'}),h('circle',{key:'s2',cx:128,cy:131,r:5,fill:'#7a3b3b'}),
+    h('line',{key:'b1',x1:128,y1:84,x2:132,y2:90,stroke:'#fffffe',strokeWidth:1.2}),h('line',{key:'b2',x1:128,y1:126,x2:132,y2:120,stroke:'#fffffe',strokeWidth:1.2}),
+    h('ellipse',{key:'le',cx:134,cy:105,rx:8,ry:16,fill:'#d6ecff'}),
+    h('ellipse',{key:'gv',cx:247,cy:98,rx:3,ry:6,fill:'#ffd166'}),
+    h('path',{key:'oz',d:'M246 122 C266 128 292 134 320 138',stroke:'#f4c27a',strokeWidth:11,fill:'none'})].concat(markers(OOG,pr.hl));
+  return svgCard('0 0 324 208',k,'Doorsnede van het oog (vereenvoudigd schema)');
+}
+var UIT=[[1,'wenkbrauw',160,20,160,8],[2,'wimpers',118,55,108,22],[3,'ooglid',205,118,214,158],[4,'traanklier',238,54,298,36],
+[5,'traankanaaltjes',60,98,20,66],[6,'traanzakje',45,112,18,128],[7,'traanbuis',45,150,82,160]];
+function Uit(pr){
+  var k=[h('path',{key:'wb',d:'M60 40 Q160 0 270 35',stroke:'#6b5240',strokeWidth:10,fill:'none',strokeLinecap:'round'}),
+    h('path',{key:'ey',d:'M72 95 Q165 35 258 95 Q165 140 72 95 Z',fill:'#f1f1f1'}),
+    h('circle',{key:'ir',cx:165,cy:92,r:24,fill:'#6b8fb3'}),h('circle',{key:'pu',cx:165,cy:92,r:10,fill:'#111'}),
+    h('ellipse',{key:'tk',cx:238,cy:54,rx:22,ry:9,fill:'#ffd6e0',transform:'rotate(-15 238 54)'})];
+  for(var i=1;i<10;i++){var t=i/10,x=(1-t)*(1-t)*72+2*(1-t)*t*165+t*t*258,y=(1-t)*(1-t)*95+2*(1-t)*t*35+t*t*95;k.push(h('line',{key:'w'+i,x1:x,y1:y,x2:x+(t-.5)*10,y2:y-12,stroke:'#cbbfae',strokeWidth:2}))}
+  k.push(h('path',{key:'ob',d:'M72 95 Q165 35 258 95',stroke:'#d98b6f',strokeWidth:6,fill:'none'}),
+    h('path',{key:'oo',d:'M72 95 Q165 140 258 95',stroke:'#d98b6f',strokeWidth:5,fill:'none'}),
+    h('path',{key:'kn1',d:'M74 91 Q60 92 48 102',stroke:'#ff9fb5',strokeWidth:2.5,fill:'none'}),
+    h('path',{key:'kn2',d:'M74 99 Q62 100 50 106',stroke:'#ff9fb5',strokeWidth:2.5,fill:'none'}),
+    h('ellipse',{key:'tz',cx:45,cy:112,rx:7,ry:12,fill:'#ff9fb5'}),
+    h('path',{key:'tb',d:'M45 124 L45 168',stroke:'#ff9fb5',strokeWidth:5}));
+  return svgCard('0 0 324 172',k.concat(markers(UIT,pr.hl)),'Het oog van buiten (schema)');
+}
+var NET=[[1,'zenuwcellen',80,45,80,10],[2,'staafje',176,46,176,10],[3,'kegeltje',150,58,138,10],[4,'pigmentlaag',211,90,250,146],[5,'vaatvlies',242,60,296,30],[6,'netvlies',130,139,120,148]];
+function Net(pr){
+  var k=[h('text',{key:'li',x:6,y:80,fontSize:9,fill:'#ffd166'},'licht'),h('path',{key:'la',d:'M8 86 L38 86 M32 82 L38 86 L32 90',stroke:'#ffd166',strokeWidth:1.6,fill:'none'}),
+    h('rect',{key:'vv',x:222,y:16,width:40,height:118,fill:'#6b2c2c'}),h('rect',{key:'pl',x:200,y:16,width:22,height:118,fill:'#2a1a1a'})];
+  for(var d=22;d<132;d+=9)k.push(h('circle',{key:'pd'+d,cx:205+((d*7)%12),cy:d,r:2,fill:'#e63946'}));
+  var cols=['#e63946','#2a9d8f','#4361ee'];
+  for(var r=0;r<10;r++){var y=22+r*12;k.push(h('circle',{key:'z'+r,cx:80,cy:y,r:5,fill:'#b9a3d9'}),h('line',{key:'zl'+r,x1:85,y1:y,x2:120,y2:y,stroke:'#b9a3d9',strokeWidth:1}));
+    if(r%2===0)k.push(h('rect',{key:'st'+r,x:120,y:y-3,width:78,height:6,rx:3,fill:'#9aa5b1'}));
+    else k.push(h('path',{key:'kg'+r,d:'M120 '+(y-3)+' L162 '+(y-6)+' L172 '+y+' L162 '+(y+6)+' L120 '+(y+3)+' Z',fill:cols[(r>>1)%3]}))}
+  k.push(h('path',{key:'br',d:'M62 136 L62 140 L200 140 L200 136',stroke:'#fffffe',strokeWidth:1,fill:'none',strokeOpacity:.6}));
+  return svgCard('0 0 324 160',k.concat(markers(NET,pr.hl)),'Lagen van het netvlies (schema)');
+}
+var LISTS={oog:OOG,uit:UIT,net:NET};
+var DNAME={oog:'de doorsnede van het oog',uit:'het oog van buiten',net:'het netvlies'};
+var BENOEM=[];['oog','uit','net'].forEach(function(d){LISTS[d].forEach(function(m){BENOEM.push({d:d,n:m[0],name:m[1]})})});
+function Benoem(pr){
+  var it=pr.it,list=LISTS[it.d];
+  var opts=useMemo(function(){return [it.name].concat(shuffle(list.filter(function(m){return m[1]!==it.name}).map(function(m){return m[1]})).slice(0,3))},[]);
+  var pic=it.d==='oog'?h(Oog,{hl:it.n}):it.d==='uit'?h(Uit,{hl:it.n}):h(Net,{hl:it.n});
+  return h(MC,{q:'Wat is nummer '+it.n+'?',opts:opts,a:0,ex:'Nummer '+it.n+' op '+DNAME[it.d]+' = '+it.name+'.',extra:pic,onDone:pr.onDone});
+}
+
+/* ---------- STAAFJE OF KEGELTJE ---------- */
+var WO=[['S','Staafjes'],['K','Kegeltjes'],['B','Allebei']];
+var SORT=[
+{t:'zorgen ervoor dat je kleuren ziet',a:'K',ex:'Kegeltjes: drie soorten (rood, groen, blauw).'},
+{t:'werken bij schemerlicht',a:'S',ex:'Staafjes zijn zeer lichtgevoelig.'},
+{t:'hebben een hoge drempelwaarde',a:'K',ex:'Kegeltjes werken niet bij weinig licht.'},
+{t:'hebben een lage drempelwaarde',a:'S',ex:'Staafjes geven al impulsen bij weinig licht.'},
+{t:'liggen het meest op de gele vlek',a:'K',ex:'Op de gele vlek: grootste concentratie kegeltjes, scherp en gekleurd.'},
+{t:'liggen alleen aan de zijkanten van het netvlies',a:'S',ex:'Aan de zijkanten: enkel staafjes.'},
+{t:'ongeveer 90 miljoen',a:'S',ex:'90 miljoen staafjes, 4,5 miljoen kegeltjes.'},
+{t:'ongeveer 4,5 miljoen',a:'K',ex:'4,5 miljoen kegeltjes.'},
+{t:'je ziet er grijze tinten en omtrekken mee',a:'S',ex:'Bij schemerlicht: omtrek en grijze tinten.'},
+{t:'bevatten rodopsine',a:'S',ex:'Rodopsine is het fotopigment in de staafjes.'},
+{t:'werken minder goed bij nachtblindheid',a:'S',ex:'Nachtblindheid: tekort aan vitamine A, staafjes werken minder goed.'},
+{t:'werken niet goed bij kleurenslechtziendheid',a:'K',ex:'Een of meer soorten kegeltjes werken niet goed.'},
+{t:'sterven af bij maculadegeneratie',a:'K',ex:'De kegeltjes in de gele vlek sterven af.'},
+{t:'zijn fotoreceptoren met fotopigmenten',a:'B',ex:'Staafjes en kegeltjes zijn allebei fotoreceptoren.'},
+{t:'liggen niet op de blinde vlek',a:'B',ex:'Op de blinde vlek liggen geen fotoreceptoren.'}
+];
+
+/* ---------- WERKING (volgorde en situaties) ---------- */
+var WEG=[
+{y:'or',q:'Je ziet een spin en rent weg.',labels:ROLES,items:['het licht (beeld van de spin)','fotoreceptoren in het netvlies','zenuwen en hersenen','spieren','je rent weg'],ex:'Licht is een uitwendige, fysische prikkel.'},
+{y:'or',q:'Je ziet een spin en begint te zweten.',labels:ROLES,items:['het licht (beeld van de spin)','fotoreceptoren in het netvlies','zenuwen en hersenen','klieren','je zweet'],ex:'Hier is de effector een klier.'},
+{y:'or',q:'Welke delen breken het licht? Zet in de volgorde waarin het licht ze bereikt.',items:['hoornvlies','oogvocht in de voorste oogkamer','ooglens','glasachtig lichaam','netvlies'],ex:'Het scherpste beeld moet juist op het netvlies vallen.'},
+{y:'or',q:'Je kijkt plots van veraf naar dichtbij. Zet in volgorde.',items:['het beeld is eerst onscherp','de accommodatiespier trekt samen','de lensbandjes ontspannen','de ooglens wordt boller','het scherpste beeld schuift tot op het netvlies'],ex:'Dat heet accommoderen.'},
+{y:'or',q:'Je kijkt in fel licht. Zet in volgorde.',items:['fel licht valt in het oog','de kringspier in de iris trekt samen','de pupil vernauwt','er komt minder licht binnen'],ex:'Zo wordt het oog beschermd tegen overmatig licht.'},
+{y:'or',q:'De weg van het traanvocht. Zet in volgorde.',items:['traanklier','over de oogbol (knipperen)','binnenste ooghoek','traankanaaltjes','traanzakje','traanbuis','neus- en keelholte'],ex:'Het traanvocht voert ook stofdeeltjes af.'},
+{y:'mc',q:'Je kijkt naar bergen in de verte. Wat klopt?',opts:['accommodatiespier in rust, lensbandjes strak, lens afgevlakt','accommodatiespier in actie, lensbandjes ontspannen, lens bol','kringspier in rust, pupil groot'],a:0,ex:'Veraf: spier in rust, bandjes strak, lens plat.'},
+{y:'mc',q:'Iemand ziet dichtbij wazig. De oogbol is te kort. Wat klopt?',opts:['verziend: beeld achter het netvlies, bolle lens','bijziend: beeld vóór het netvlies, holle lens','cataract: kunstlens'],a:0,ex:'Verziend (hypermetropie): te korte oogbol of te vlakke lens, bolle lens helpt.'},
+{y:'mc',q:'Een oma kan zonder bril niet meer lezen. Waarom?',opts:['de ooglens verliest elasticiteit: ouderdomsverziendheid','haar oogbol wordt langer: bijziendheid','haar staafjes sterven af'],a:0,ex:'Ouderdomsverziendheid: nabijheidspunt verder, leesbril met bolle lenzen.'},
+{y:'mc',q:'Na lang in een felle lamp te kijken, zie je vlekken. Waarom?',opts:['de fotopigmenten zijn afgebroken en worden opnieuw aangemaakt','je pupil blijft te groot','je hoornvlies is beschadigd'],a:0,ex:'Fotopigmenten breken af door licht; aanmaak duurt enkele seconden.'}
+];
+
+/* ---------- LEG UIT ---------- */
+var LEGUIT=[
+{q:'Wat kan de iris aanpassen, wat is daarvan de functie en hoe gebeurt dit? Leg uit.',keys:[{l:'grootte van de pupil',a:['pupil']},{l:'lichtinval regelen / beschermen tegen te veel licht',a:['licht']},{l:'veel licht: kringspier trekt samen → pupil kleiner',a:['kringspier']},{l:'weinig licht: straalspier trekt samen → pupil groter',a:['straalspier']},{l:'kleiner / groter (vernauwen / vergroten)',a:['kleiner','vernauw','groter','vergroot']}],m:'De iris past de grootte van de pupil aan en regelt zo de lichtinval. Bij veel licht trekt de kringspier samen en vernauwt de pupil: het oog wordt beschermd tegen overmatig licht. Bij weinig licht trekt de straalspier samen en ontspant de kringspier: de pupil wordt groter en er komt meer licht binnen.'},
+{q:'Leg het verschil in functie uit tussen staafjes en kegeltjes.',keys:[{l:'kegeltjes: kleuren',a:['kleur']},{l:'kegeltjes: hoge drempelwaarde / veel licht nodig',a:['hoge','veel licht']},{l:'staafjes: zeer lichtgevoelig, lage drempelwaarde',a:['lage','lichtgevoelig','weinig licht']},{l:'staafjes: schemerlicht, grijze tinten / omtrek',a:['schemer','grijs','omtrek','donker']}],m:'Kegeltjes zorgen ervoor dat je kleuren ziet (drie soorten: rood, groen, blauw), maar ze hebben een hoge drempelwaarde en werken niet bij weinig licht. Staafjes zijn zeer lichtgevoelig (lage drempelwaarde): bij schemerlicht zie je dankzij de staafjes de omtrek van voorwerpen en grijze tinten.'},
+{q:'Zijn staafjes en kegeltjes gelijkmatig verdeeld over het netvlies? Leg uit.',keys:[{l:'nee, niet gelijkmatig',a:['nee','niet gelijk','ongelijk']},{l:'gele vlek: meeste kegeltjes (scherp, kleur)',a:['gele vlek']},{l:'blinde vlek: geen receptoren (oogzenuw)',a:['blinde vlek']},{l:'zijkanten: enkel staafjes',a:['zijkant','rand']}],m:'Nee. Op de gele vlek ligt de grootste concentratie kegeltjes: daar zie je scherp en gekleurd. Op de blinde vlek, waar de oogzenuw het oog verlaat, liggen geen fotoreceptoren. Elders liggen staafjes en kegeltjes door elkaar, en aan de zijkanten van het netvlies liggen enkel staafjes.'},
+{q:'Het gezichtsveld van beide ogen overlapt. Wat betekent dat voor ons gezichtsvermogen en hoe heet het met een wetenschappelijke term?',keys:[{l:'stereoscopisch kijken',a:['stereoscop']},{l:'dieptezicht / ruimtezicht',a:['diepte','ruimte']},{l:'beide ogen zien vanuit een ander perspectief',a:['perspectief','verschil','ander beeld']},{l:'hersenen voegen samen tot een totaalbeeld',a:['samen','totaalbeeld']}],m:'We kijken stereoscopisch. Beide ogen zien hetzelfde voorwerp vanuit een iets ander perspectief. De hersenen voegen die twee beelden samen tot een totaalbeeld. Zo hebben we ruimte- of dieptezicht in het deel van het gezichtsveld dat zichtbaar is voor beide ogen.'},
+{q:'Hoe past het oog zich aan om scherp te zien als je naar iets dichtbij kijkt? Leg uit.',keys:[{l:'accommodatiespier trekt samen',a:['accommodatie','spier']},{l:'lensbandjes ontspannen',a:['ontspan','minder strak']},{l:'ooglens wordt boller',a:['boller','bol']},{l:'scherp beeld op het netvlies',a:['netvlies','scherp']}],m:'De accommodatiespier trekt samen, waardoor de lensbandjes ontspannen. De ooglens wordt door haar elasticiteit boller. Daardoor verandert de lichtbreking en valt het scherpste beeld weer op het netvlies.'},
+{q:'Leg uit wat bijziendheid is en hoe je het oplost.',keys:[{l:'veraf wazig',a:['veraf','ver ']},{l:'oogbol te lang of lens te bol',a:['lang','te bol']},{l:'beeld vóór het netvlies',a:['voor het netvlies','voor de netvlies','vóór']},{l:'holle (negatieve) lens',a:['holle','negatie']}],m:'Bij bijziendheid (myopie) zie je dichtbij scherp en veraf wazig. De oogbol is langer dan normaal of de ooglens blijft te bol. Het scherpste beeld valt vóór het netvlies. Een bril met holle (negatieve) lenzen helpt.'},
+{q:'Leg uit wat verziendheid is en hoe je het oplost.',keys:[{l:'dichtbij wazig',a:['dichtbij']},{l:'oogbol te kort of lens te vlak',a:['kort','vlak']},{l:'beeld achter het netvlies',a:['achter']},{l:'bolle (positieve) lens',a:['bolle','positie']}],m:'Bij verziendheid (hypermetropie) zie je veraf scherp en dichtbij wazig. De oogbol is korter of de ooglens blijft te vlak. Het scherpste beeld valt achter het netvlies. Een bril met bolle (positieve) lenzen helpt.'},
+{q:'Wat is de blinde vlek, en waarom merk je er normaal niets van?',keys:[{l:'plaats waar de oogzenuw het oog verlaat',a:['oogzenuw']},{l:'geen fotoreceptoren',a:['geen']},{l:'ogen bewegen / beeld valt nooit in beide ogen op de blinde vlek',a:['beide ogen','beweg','andere oog']}],m:'De blinde vlek is de plaats waar de oogzenuw het oog verlaat. Daar liggen geen fotoreceptoren, dus een beeld dat daarop valt, zie je niet. Omdat je ogen voortdurend bewegen en niet vanuit hetzelfde punt kijken, valt een beeld nooit in beide ogen op de blinde vlek.'},
+{q:'Leg uit welke functies traanvocht heeft.',keys:[{l:'voorkomt uitdroging',a:['uitdro','droog']},{l:'bacteriedodende enzymen',a:['bacter','enzym']},{l:'stofdeeltjes afvoeren naar de ooghoek',a:['stof','ooghoek']},{l:'via traankanaaltjes / traanbuis naar de neus',a:['traankana','traanbuis','neus','traanzak']}],m:'Traanvocht voorkomt dat het oog uitdroogt en bevat bacteriedodende enzymen. Bij het knipperen voert het stofdeeltjes af naar de binnenste ooghoek. Via de traankanaaltjes, het traanzakje en de traanbuis gaat het naar de neus- en keelholte.'},
+{q:'Leg uit waarom je een film als een vloeiende beweging ziet.',keys:[{l:'impuls blijft 0,1 seconde nawerken',a:['0,1','0.1','nawerk']},{l:'meer dan 25 beelden per seconde',a:['25']},{l:'traagheid van de ogen',a:['traag']}],m:'Elke impuls blijft nog 0,1 seconde nawerken. Volgen de beelden elkaar op met meer dan 25 beelden per seconde, dan werkt het vorige beeld nog na terwijl het volgende er al is. Door die traagheid van onze ogen zien we een vloeiende beweging.'}
+];
+
+/* ---------- TOETS ---------- */
+var POOL=[
+{y:'wn',q:'Wenkbrauwen beschermen het oog tegen stofdeeltjes.',a:false,ex:'Wenkbrauwen: water en zweet. Wimpers houden stofdeeltjes tegen.'},
+{y:'wn',q:'Van buiten naar binnen onderscheiden we in de oogbol: het harde oogvlies, het netvlies en het vaatvlies.',a:false,ex:'Harde oogvlies – vaatvlies – netvlies.'},
+{y:'wn',q:'De iris is het voorste deel van het netvlies.',a:false,ex:'De iris is het voorste deel van het vaatvlies.'},
+{y:'wn',q:'De snelle pupilreflex zorgt voor de bescherming tegen te fel licht.',a:true,ex:'De kringspier vernauwt de pupil.'},
+{y:'wn',q:'De accommodatiespier is een kringspier die de vorm van de lens beïnvloedt.',a:true,ex:'Ze ligt in het straallichaam.'},
+{y:'wn',q:'De lensbandjes ontspannen wanneer de accommodatiespier opspant. De lens vlakt dan af.',a:false,ex:'De bandjes ontspannen inderdaad, maar de lens wordt dan boller.'},
+{y:'wn',q:'Kijk je naar een voorwerp dichtbij, dan zijn de lensbandjes ontspannen.',a:true,ex:'Spier samen, bandjes ontspannen, lens bol.'},
+{y:'wn',q:'Het nabijheidspunt ligt dichter bij ouderen dan bij jongeren.',a:false,ex:'Bij ouderen ligt het verder: de lens verliest elasticiteit.'},
+{y:'wn',q:'Er bevinden zich slechts drie soorten kegeltjes in het netvlies.',a:true,ex:'Voor rood, groen en blauw licht.'},
+{y:'wn',q:'Op de blinde vlek bevinden zich de meeste staafjes, op de gele vlek de meeste kegeltjes.',a:false,ex:'Op de blinde vlek liggen geen receptoren.'},
+{y:'wn',q:'Lichtprikkels worden van de staafjes naar de kegeltjes en van de kegeltjes naar de zenuwcellen en de oogzenuw doorgegeven.',a:false,ex:'Staafjes en kegeltjes zijn elk verbonden met zenuwcellen, die via zenuwvezels naar de oogzenuw gaan.'},
+{y:'wn',q:'Kleurenslechtziendheid en nachtblindheid zijn het gevolg van minder goed werkende kegeltjes.',a:false,ex:'Nachtblindheid: staafjes. Kleurenslechtziendheid: kegeltjes.'},
+{y:'wn',q:'Dieptezicht ontstaat doordat je beide ogen een (iets) ander beeld zien.',a:true,ex:'De hersenen voegen beide beelden samen.'},
+{y:'wn',q:'Optische illusies ontstaan omdat je ogen foutief waarnemen.',a:false,ex:'Ze nemen een loopje met je hersenen, niet met je ogen.'},
+{y:'wn',q:'Elk oog heeft zes oogspieren.',a:true,ex:'Vier rechte en twee schuine.'},
+{y:'wn',q:'Het beeld op het netvlies is verkleind en omgekeerd.',a:true,ex:'Door de bolle ooglens.'},
+{y:'wn',q:'Bij bijziendheid valt het scherpste beeld achter het netvlies.',a:false,ex:'Bijziend: vóór het netvlies. Verziend: achter.'},
+{y:'wn',q:'De pigmentlaag zorgt ervoor dat het licht in het oog weerkaatst.',a:false,ex:'Ze voorkomt juist dat het licht weerkaatst.'},
+{y:'wn',q:'Kleurenslechtziendheid komt meer voor bij vrouwen dan bij mannen.',a:false,ex:'Mannen ±1 op 12, vrouwen ±1 op 250.'},
+{y:'wn',q:'Met één oog heb je geen dieptezicht.',a:true,ex:'De hersenen vervolledigen het beeld, maar zonder dieptezicht.'},
+{y:'mc',q:'Welke laag van het oog ligt het meest naar buiten?',opts:['het harde oogvlies','het vaatvlies','het netvlies'],a:0,ex:'Harde oogvlies – vaatvlies – netvlies.'},
+{y:'mc',q:'Wat is het hoornvlies?',opts:['het doorzichtige voorste deel van het harde oogvlies','het gekleurde deel van het vaatvlies','de opening in de iris'],a:0,ex:'Het harde oogvlies gaat vooraan over in het hoornvlies.'},
+{y:'mc',q:'Wat doet het glasachtig lichaam?',opts:['het geeft vorm en stevigheid en drukt het netvlies tegen het vaatvlies','het maakt traanvocht','het regelt de lichtinval'],a:0,ex:'Doorzichtige, geleiachtige massa.'},
+{y:'mc',q:'Waarmee zijn de oogkamers gevuld?',opts:['met oogvocht, dat een voedende functie heeft','met lucht','met glasachtig lichaam'],a:0,ex:'Beide oogkamers zijn gevuld met oogvocht.'},
+{y:'mc',q:'Welke spier trekt samen in fel licht?',opts:['de kringspier in de iris','de straalspier in de iris','de accommodatiespier'],a:0,ex:'Kringspier samen = pupil kleiner.'},
+{y:'mc',q:'Welke spier trekt samen als er weinig licht is?',opts:['de straalspier in de iris','de kringspier in de iris','de accommodatiespier'],a:0,ex:'Straalspier samen, kringspier ontspant = pupil groter.'},
+{y:'mc',q:'Wat is het nabijheidspunt?',opts:['het dichtstbijgelegen punt dat je zonder hulpmiddelen scherp ziet','het punt waar beide ogen op focussen','de plaats van de gele vlek'],a:0,ex:'Bereikt als de ooglens haar maximale bolvorm heeft.'},
+{y:'mc',q:'Wat is het fixatiepunt?',opts:['het punt waarop je met beide ogen focust','het dichtstbijgelegen punt dat je scherp ziet','de plaats waar de oogzenuw vertrekt'],a:0,ex:'De oogspieren richten beide ogen op hetzelfde punt.'},
+{y:'mc',q:'Welke lens helpt bij bijziendheid?',opts:['een holle (negatieve) lens','een bolle (positieve) lens','een leesbril'],a:0,ex:'Bijziend: beeld vóór het netvlies: holle lens.'},
+{y:'mc',q:'Wat geeft de iris haar kleur?',opts:['pigmentkorrels (melanine)','bloedvaten','oogvocht'],a:0,ex:'Melanine; ze beschermen ook tegen overmatige belichting.'},
+{y:'mc',q:'Hoeveel beelden per seconde zijn nodig voor een vloeiende beweging?',opts:['meer dan 25','meer dan 5','meer dan 100'],a:0,ex:'Elke impuls werkt 0,1 seconde na.'},
+{y:'mc',q:'Met welke test spoor je kleurenslechtziendheid op?',opts:['de Ishihara-test','een gehoortest','een laserbehandeling'],a:0,ex:'Ishihara-test met gekleurde stipjes.'},
+{y:'mc',q:'Wat is maculadegeneratie?',opts:['de kegeltjes in de gele vlek sterven af: zwarte vlek in het midden','vertroebeling van de ooglens','tekort aan vitamine A'],a:0,ex:'Macula lutea = gele vlek.'},
+{y:'mc',q:'Wat is cataract?',opts:['een vertroebeling van de ooglens','een te lange oogbol','nachtblindheid'],a:0,ex:'De lens kan vervangen worden door een kunstlens.'},
+{y:'mc',q:'Wat zijn fotopigmenten?',opts:['chemische stoffen die afbreken onder invloed van licht, waardoor een impuls ontstaat','de pigmentkorrels in de iris','kleurstoffen in het traanvocht'],a:0,ex:'Daarna worden ze opnieuw aangemaakt.'},
+{y:'mc',q:'Waartoe dienen de wenkbrauwen?',opts:['water en zweet uit het oog houden','stofdeeltjes tegenhouden','fel licht filteren'],a:0,ex:'De haartjes leiden het water opzij van je gezicht.'},
+{y:'or',q:'Zet de lagen van de oogwand van buiten naar binnen.',items:['harde oogvlies','vaatvlies','netvlies'],ex:'Harde oogvlies – vaatvlies – netvlies.'},
+{y:'or',q:'Zet in volgorde: je kijkt plots naar iets dichtbij.',items:['accommodatiespier trekt samen','lensbandjes ontspannen','ooglens wordt boller','scherp beeld op het netvlies'],ex:'Accommoderen.'}
+];
+
+/* ---------- HULPFUNCTIES ---------- */
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function rich(s){return s.split('**').map(function(x,i){return i%2?h('b',{key:i,className:'k'},x):x})}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function stampNow(){var d=new Date();return d.toLocaleDateString('nl-BE')+' '+d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})}
+function toTop(){try{window.scrollTo(0,0)}catch(e){}}
+
+/* ---------- COMPONENTEN ---------- */
+function MC(pr){
+  var order=useMemo(function(){var o=pr.opts.map(function(x,i){return i});return pr.fixed?o:shuffle(o)},[]);
+  var s=useState(null),pick=s[0],setPick=s[1];var done=pick!==null;
+  return h('div',null,pr.extra||null,h('div',{className:'q'},rich(pr.q)),
+    order.map(function(i){return h('button',{key:i,disabled:done,className:'opt'+(done?(i===pr.a?' ok':i===pick?' bad':' off'):''),onClick:function(){setPick(i)}},pr.opts[i])}),
+    done&&h('div',{className:'ex'},h('b',null,pick===pr.a?'Juist. ':'Niet juist. '),rich(pr.ex)),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(pick===pr.a)}},'Verder →'));
+}
+
+function Order(pr){
+  var pool=useMemo(function(){return shuffle(pr.items.map(function(x,i){return i}))},[]);
+  var s1=useState(0),n=s1[0],setN=s1[1];var s2=useState(0),err=s2[0],setErr=s2[1];var s3=useState(null),fl=s3[0],setFl=s3[1];
+  var done=n===pr.items.length;
+  function tap(i){if(i===n){setN(n+1)}else{setErr(err+1);setFl(i);setTimeout(function(){setFl(null)},400)}}
+  return h('div',null,h('div',{className:'q'},rich(pr.q)),
+    pr.items.map(function(t,i){return i>n?null:h('div',{key:i,className:'slot'+(i<n?' fill':'')},pr.labels&&h('span',{className:'lab'},pr.labels[i]),i<n?t:'… stap '+(i+1)+' van '+pr.items.length)}),
+    !done&&h('p',{className:'muted'},pr.labels?'Tik aan wat bij de volgende schakel hoort.':'Tik aan wat als volgende komt.'),
+    !done&&pool.filter(function(i){return i>=n}).map(function(i){return h('button',{key:i,className:'opt'+(fl===i?' bad shake':''),onClick:function(){tap(i)}},pr.items[i])}),
+    done&&h('div',{className:'ex'},h('b',null,err===0?'Foutloos. ':err+(err>1?' fouten. ':' fout. ')),rich(pr.ex||'')),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(err===0)}},'Verder →'));
+}
+
+function ReadCard(pr){
+  var c=pr.c;var s1=useState(0),n=s1[0],setN=s1[1];var s2=useState(true),wait=s2[0],setWait=s2[1];
+  var all=n>=c.p.length;
+  useEffect(function(){if(all)return;setWait(true);var w=c.p[n].split(' ').length;var t=setTimeout(function(){setWait(false)},Math.min(6000,Math.max(1500,w*110)));return function(){clearTimeout(t)}},[n]);
+  return h('div',null,h('h2',null,c.t),
+    c.p.map(function(p,i){return h('p',{key:i,className:'p'+(all||i===n?'':i<n?' read':' dim')},rich(p))}),
+    !all&&h('button',{className:'btn',disabled:wait,onClick:function(){setN(n+1)}},wait?'Lees…':(n===c.p.length-1?'Gelezen ✓ → check':'Gelezen ✓')),
+    all&&h('div',{className:'card'},h('div',{className:'muted'},'Snelle check'),h(MC,{q:c.c.q,opts:c.c.opts,a:c.c.a,ex:c.c.ex,onDone:pr.onDone})));
+}
+
+function Sort1(pr){
+  var it=pr.it;var s=useState(null),pick=s[0],setPick=s[1];var done=pick!==null;
+  var O=pr.O||[['dier','Dier'],['plant','Plant'],['beide','Allebei']];
+  return h('div',null,h('p',{className:'muted'},pr.prompt||'Bij dieren, bij planten of allebei?'),
+    h('div',{className:'card',style:{fontSize:'21px',fontWeight:800,textAlign:'center',padding:'26px 14px'}},it.t),
+    h('div',{className:'row'},O.map(function(o){return h('button',{key:o[0],disabled:done,className:'opt'+(done?(o[0]===it.a?' ok':o[0]===pick?' bad':' off'):''),style:{textAlign:'center'},onClick:function(){setPick(o[0])}},o[1])})),
+    done&&h('div',{className:'ex'},h('b',null,pick===it.a?'Juist. ':'Niet juist. '),it.ex),
+    done&&h('button',{className:'btn',onClick:function(){pr.onDone(pick===it.a)}},'Verder →'));
+}
+
+function LegUit(pr){
+  var it=pr.it;var s1=useState(''),txt=s1[0],setTxt=s1[1];var s2=useState(null),res=s2[0],setRes=s2[1];
+  function check(){var t=norm(txt);setRes(it.keys.map(function(k){return k.a.some(function(a){return t.indexOf(norm(a))>=0})}))}
+  var f=res?res.filter(Boolean).length:0;
+  return h('div',null,h('p',{className:'muted'},'Schrijf je antwoord in volledige zinnen, zoals op de toets.'),h('div',{className:'q'},it.q),
+    h('textarea',{value:txt,disabled:!!res,onChange:function(e){setTxt(e.target.value)},placeholder:'Typ hier je uitleg…'}),
+    !res&&h('button',{className:'btn',disabled:txt.trim().length<20,onClick:check},txt.trim().length<20?'Schrijf minstens één zin':'Controleer'),
+    res&&h('div',{className:'card'},h('b',null,f+' van '+it.keys.length+' kernideeën gevonden'),
+      it.keys.map(function(k,i){return h('div',{key:i,className:'kw'},(res[i]?'✅ ':'❌ ')+k.l)})),
+    res&&h('div',{className:'ex'},h('b',null,'Modelantwoord: '),it.m),
+    res&&h('p',{className:'muted'},'De controle zoekt naar sleutelwoorden. Vergelijk ook zelf met het modelantwoord.'),
+    res&&h('button',{className:'btn',onClick:function(){pr.onDone(f,it.keys.length)}},'Verder →'));
+}
+
+function Result(pr){
+  var s=useState(stampNow),stamp=s[0];var s2=useState(''),msg=s2[0],setMsg=s2[1];
+  var min=Math.max(1,Math.round((pr.ms!=null?pr.ms:Date.now()-pr.start)/60000));
+  var text='Biologie · Thema '+T.nr+' · '+T.title+'\n'+pr.rit+'\nScore: '+pr.score+'\n'+pr.lines.join('\n')+'\nPoging '+pr.attempt+' · '+stamp+' · '+min+' min';
+  useEffect(function(){store.set(pr.skey,{score:pr.score,stamp:stamp})},[]);
+  function share(){
+    if(navigator.share){navigator.share({text:text}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){setMsg('Gekopieerd: plak het in een bericht.')},function(){setMsg('Kopiëren lukt niet: maak een screenshot.')})}
+    else setMsg('Maak een screenshot van deze kaart.');
+  }
+  return h('div',null,h('div',{className:'res'},
+      h('div',{className:'muted'},'Biologie · Thema '+T.nr),h('div',{style:{fontWeight:800,fontSize:'18px'}},pr.rit),
+      h('div',{className:'score'},pr.score),
+      pr.lines.map(function(l,i){return h('div',{key:i,className:'line'},l)}),
+      h('div',{className:'muted',style:{marginTop:'12px'}},'Poging '+pr.attempt+' · '+stamp+' · '+min+' min')),
+    h('button',{className:'btn',onClick:share},'📤 Stuur resultaat naar papa'),msg&&h('p',{className:'muted'},msg),
+    pr.extra||null,
+    h('button',{className:'btn ghost',onClick:pr.onExit},'Terug naar Thema '+T.nr));
+}
+
+function useAttempt(k){var s=useState(function(){var n=store.get(k,0)+1;store.set(k,n);return n});return s[0]}
+
+var PK='bio-t2-rit1-prog',DK='bio-t2-rit1-done';
+var STAGE_L=['Lezen','Benoem','Staafje?','Werking','Leg uit'];
+function idx(a){return a.map(function(x,k){return k})}
+function newProg(){var be=shuffle(idx(OOG)).concat(shuffle(idx(UIT)).map(function(k){return k+OOG.length}),shuffle(idx(NET)).map(function(k){return k+OOG.length+UIT.length})),bc=[];
+  return{st:0,i:0,mx:store.get(DK,false)?4:0,res:{},ms:0,attempt:null,bo:be.concat(bc),so:shuffle(idx(SORT)),lo:[0,1].concat(shuffle(idx(LEGUIT).slice(2)).slice(0,2))}}
+function Rit1(pr){
+  var s0=useState(function(){var p=pr.prog||newProg();if(p.attempt==null){var n=store.get('bio-t2-rit1',0)+1;store.set('bio-t2-rit1',n);p=Object.assign({},p,{attempt:n})}return p}),P=s0[0],setP=s0[1];
+  var tick=React.useRef(Date.now());
+  var S=useMemo(function(){return[
+    {items:CARDS,r:function(it,d){return h(ReadCard,{c:it,onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:P.bo.map(function(k){return BENOEM[k]}),r:function(it,d){return h(Benoem,{it:it,onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:P.so.map(function(k){return SORT[k]}),r:function(it,d){return h(Sort1,{it:it,O:WO,prompt:'Staafjes, kegeltjes of allebei?',onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:WEG,r:function(it,d){return it.y==='mc'?h(MC,{q:it.q,opts:it.opts,a:it.a,ex:it.ex,onDone:function(ok){d(ok?1:0,1)}}):h(Order,{q:it.q,items:it.items,labels:it.labels,ex:it.ex,onDone:function(ok){d(ok?1:0,1)}})}},
+    {items:P.lo.map(function(k){return LEGUIT[k]}),r:function(it,d){return h(LegUit,{it:it,onDone:d})}}]},[]);
+  var fin=P.st>=S.length;
+  useEffect(function(){if(fin){store.set(DK,true);try{localStorage.removeItem(PK)}catch(e){}}else store.set(PK,P)},[P]);
+  function upd(o){var now=Date.now();var add=now-tick.current;tick.current=now;setP(function(p){return Object.assign({},p,o,{ms:p.ms+add})})}
+  function done(a,b){var r=Object.assign({},P.res);r[P.st+'-'+P.i]=[a,b];
+    if(P.i+1<S[P.st].items.length)upd({res:r,i:P.i+1});else upd({res:r,st:P.st+1,i:0,mx:Math.max(P.mx,P.st+1)});toTop()}
+  if(fin){
+    var sum=S.map(function(x,si){var a=0,b=0;x.items.forEach(function(_,ii){var r=P.res[si+'-'+ii];if(r){a+=r[0];b+=r[1]}});return [a,b]});
+    var nm=['Leeskaarten (checks)','Benoem','Staafje of kegeltje','Werking','Leg uit (kernideeën)'];
+    var lines=nm.map(function(l,k){return l+': '+(sum[k][1]?sum[k][0]+'/'+sum[k][1]:'overgeslagen')});
+    var A=sum.reduce(function(s,x){return s+x[0]},0),B=sum.reduce(function(s,x){return s+x[1]},0);
+    return h(Result,{rit:'Rit 1 · Leren',score:(B?Math.round(A/B*100):0)+'%',lines:lines,ms:P.ms,attempt:P.attempt,skey:'bio-t2-rit1-last',onExit:pr.onExit});
+  }
+  var stage=S[P.st];var it=stage.items[P.i];
+  return h('div',null,
+    h('div',{className:'tabs'},STAGE_L.map(function(l,si){return h('button',{key:si,disabled:si>P.mx,className:'tab'+(si===P.st?' on':si<=P.mx?' done':''),onClick:function(){upd({st:si,i:0});toTop()}},l)})),
+    h('div',{className:'bar'},h('i',{style:{width:(P.i/stage.items.length*100)+'%'}})),
+    h('p',{className:'muted'},STAGE_L[P.st]+' · '+(P.i+1)+'/'+stage.items.length),
+    P.mx>=4&&P.st<4&&h('button',{className:'btn ghost',style:{padding:'10px',fontSize:'14px',margin:'0 0 8px'},onClick:function(){upd({st:S.length,i:0})}},'Rit 1 nu afsluiten → resultaatkaart'),
+    h('div',{key:P.st+'-'+P.i},stage.r(it,done)));
+}
+
+function Toets(pr){
+  var s0=useState(function(){var a=shuffle(POOL).slice(0,13).concat(shuffle(BENOEM).slice(0,5).map(function(x){return Object.assign({y:'bn'},x)}));
+    return shuffle(a).concat(shuffle(LEGUIT).slice(0,2).map(function(x){return Object.assign({y:'open'},x)}))}),qs=s0[0];
+  var s1=useState(0),i=s1[0],setI=s1[1];var s2=useState([]),pts=s2[0],setPts=s2[1];var s3=useState([]),wrong=s3[0],setWrong=s3[1];
+  var s5=useState(Date.now),start=s5[0];var attempt=useAttempt('bio-t2-rit2');
+  function next(p,q){setPts(pts.concat([p]));if(p<1)setWrong(wrong.concat([q]));setI(i+1);toTop()}
+  if(i>=qs.length){
+    var total=Math.round(pts.reduce(function(a,b){return a+b},0)*2)/2;
+    var review=h('div',{className:'card'},h('b',null,wrong.length?'Herbekijk deze vragen':'Alles juist!'),
+      wrong.map(function(q,k){var qq=q.y==='bn'?('Benoem: nummer '+q.n+' op het schema van '+DNAME[q.d]):q.q;
+        var ans=q.y==='wn'?(q.a?'Waar':'Niet waar'):q.y==='or'?q.items.join(' → '):q.y==='open'?q.m:q.y==='bn'?q.name:q.opts[q.a];
+        return h('div',{key:k,style:{borderTop:'1px solid #2e2d45',padding:'10px 0',fontSize:'15px',lineHeight:1.45}},h('div',null,qq),h('div',{style:{color:HL}},'→ '+ans))}));
+    return h(Result,{rit:'Rit 2 · Toets',score:total+'/'+qs.length,lines:['Fouten of half juist: '+wrong.length],start:start,attempt:attempt,skey:'bio-t2-rit2-last',extra:review,onExit:pr.onExit});
+  }
+  var q=qs[i];var body;
+  function d(ok){next(ok?1:0,q)}
+  if(q.y==='wn')body=h(MC,{q:q.q,opts:['Waar','Niet waar'],a:q.a?0:1,ex:q.ex,fixed:true,extra:h('p',{className:'muted'},'Waar of niet waar?'),onDone:d});
+  else if(q.y==='mc')body=h(MC,{q:q.q,opts:q.opts,a:q.a,ex:q.ex,onDone:d});
+  else if(q.y==='bn')body=h(Benoem,{it:q,onDone:d});
+  else if(q.y==='or')body=h(Order,{q:q.q,items:q.items,ex:q.ex,onDone:d});
+  else body=h(LegUit,{it:q,onDone:function(f,t){next(f/t>=0.99?1:f/t>=0.5?0.5:0,q)}});
+  return h('div',null,h('div',{className:'bar'},h('i',{style:{width:(i/qs.length*100)+'%'}})),
+    h('p',{className:'muted'},'Vraag '+(i+1)+'/'+qs.length),h('div',{key:i},body));
+}
+
+function Home(pr){
+  var r1=store.get('bio-t2-rit1-last',null),r2=store.get('bio-t2-rit2-last',null),prog=store.get(PK,null),free=store.get(DK,false);
+  var hasProg=prog&&prog.st<5&&(prog.st>0||prog.i>0);
+  return h('div',null,h('a',{className:'back',href:'index.html'},'← Alle thema\'s'),
+    h('div',{className:'muted',style:{marginTop:'14px',fontWeight:700,color:HL}},'BIOLOGIE · THEMA 2'),
+    h('h1',null,'Lichtprikkels en zien'),
+    h('p',{className:'muted'},'Cursus p. 34–43: beschermende delen, oogspieren, bouw van het oog, beeldvorming, iris, accommodatie, wazig zicht, staafjes en kegeltjes, stereoscopisch kijken.'),
+    hasProg?h('button',{className:'btn big',onClick:function(){pr.go('r1',prog)}},'Rit 1 · Verdergaan',h('small',null,'Je was bij: '+STAGE_L[prog.st]+' · '+(prog.i+1))):
+      h('button',{className:'btn big',onClick:function(){pr.go('r1',null)}},'Rit 1 · Leren',h('small',null,'±35 min (groot thema: verdeel over 2 ritjes, je voortgang wordt bewaard) · 13 leeskaarten, benoem op 3 schema\'s, staafje of kegeltje, werking, leg uit')),
+    hasProg&&h('button',{className:'btn ghost',style:{padding:'11px',fontSize:'15px'},onClick:function(){try{localStorage.removeItem(PK)}catch(e){}pr.go('r1',null)}},'Rit 1 opnieuw beginnen'),
+    free&&h('p',{className:'muted'},'Rit 1 al eens volledig gedaan: alle stappen zijn vrij, kies zelf wat je herhaalt.'),
+    h('button',{className:'btn big ghost',onClick:function(){pr.go('r2',null)}},'Rit 2 · Toets',h('small',null,'±15 min · 20 vragen: ook benoemen op schema en 2 leg-uit-vragen')),
+    h('div',{className:'card muted'},'Tip: doe Rit 1 en Rit 2 op een ander moment. Stop je onderweg, dan ga je de volgende keer verder waar je was. Op het einde krijg je een resultaatkaart om door te sturen.'),
+    (r1||r2)&&h('div',{className:'card muted'},r1&&h('div',null,'Laatste Rit 1: '+r1.score+' · '+r1.stamp),r2&&h('div',null,'Laatste toets: '+r2.score+' · '+r2.stamp)));
+}
+
+function App(){
+  var s=useState({scr:'home',prog:null}),S=s[0],setS=s[1];
+  function go(x,prog){setS({scr:x,prog:prog||null});toTop()}
+  function home(){go('home')}
+  var content=S.scr==='r1'?h(Rit1,{prog:S.prog,onExit:home}):S.scr==='r2'?h(Toets,{onExit:home}):h(Home,{go:go});
+  return h('div',{className:'wrap'},S.scr!=='home'&&h('button',{className:'back',style:{background:'none',border:0,padding:0,fontFamily:'inherit',cursor:'pointer',color:'#a7a9be',fontSize:'14px'},onClick:home},S.scr==='r1'?'← Pauze (je voortgang is bewaard)':'← Stoppen'),content);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
